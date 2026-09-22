@@ -136,8 +136,10 @@ os fatores que mais pesaram foram:
 ### API
 
 ```bash
-uvicorn api:app --app-dir api --reload
+python -m uvicorn api:app --app-dir api --reload
 ```
+
+O `--app-dir api` é necessário: sem ele, rodando da raiz, o uvicorn encontra a pasta `api/` em vez do arquivo `api.py` e falha com `Attribute "app" not found in module "api"`. Usar `python -m uvicorn` em vez de `uvicorn` evita depender de o comando estar no PATH.
 
 Documentação interativa em `http://localhost:8000/docs`.
 

@@ -1,7 +1,7 @@
 """
 API do SIRA-TB.
 
-Rodar:        uvicorn api:app --app-dir api --reload   (a partir da raiz do projeto)
+Rodar:        python -m uvicorn api:app --app-dir api --reload   (a partir da raiz do projeto)
 Documentacao: http://localhost:8000/docs  (da para testar tudo por la)
 
   GET  /saude      status e metricas do modelo carregado
