@@ -1,0 +1,17 @@
+# Bases do SINAN: os CSVs passam do limite de 100 MB do GitHub e sao
+# recriados pelo pipeline; o .dbf e convertido do .dbc pelo passo 1
+dados/**/*.csv
+dados/**/*.dbf
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Editor e sistema
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+~$*

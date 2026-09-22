@@ -1,0 +1,8 @@
+pandas==2.3.3
+numpy==2.4.4
+scikit-learn==1.8.0
+xgboost==3.4.1
+matplotlib
+fastapi==0.141.1
+uvicorn==0.53.0
+pydantic==2.13.5
