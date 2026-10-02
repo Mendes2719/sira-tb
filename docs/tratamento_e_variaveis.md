@@ -2,8 +2,8 @@
 
 **Base:** microdados do SINAN — Tuberculose (DATASUS), 2015 a 2023
 **Registros:** 671.530 casos com desfecho de cura ou abandono
-**Colunas:** 97 no arquivo bruto → 37 na base tratada → 30 na base do modelo
-**Modelo:** XGBoost com 26 variáveis, AUC de 0,7868 no teste de 2023
+**Colunas:** 97 no arquivo bruto → 37 na base tratada → 29 na base do modelo
+**Modelo:** XGBoost com 25 variáveis, AUC de 0,7864 no teste de 2023
 
 ---
 
@@ -19,10 +19,10 @@
 | **Total removido** | **−67** | |
 | F. Variáveis derivadas criadas | **+7** | Construídas a partir dos campos originais |
 | **Base tratada** | **37** | 1 alvo + 3 datas de controle + 2 códigos de município + 31 preditoras |
-| Seleção de variáveis | −7 | Sem contribuição mensurável ao modelo |
-| **Base do modelo** | **30** | 1 alvo + 3 datas + 2 códigos de município + 24 preditoras |
+| Seleção de variáveis | −8 | Sem contribuição mensurável (7) ou redundante (1) |
+| **Base do modelo** | **29** | 1 alvo + 3 datas + 2 códigos de município + 23 preditoras |
 
-No modelo, os códigos de município não entram diretamente: o de residência dá origem a duas variáveis numéricas, calculadas apenas com os anos de treino. O modelo utiliza, portanto, **26 variáveis**: as 24 preditoras e as duas derivadas do município.
+No modelo, os códigos de município não entram diretamente: o de residência dá origem a duas variáveis numéricas, calculadas apenas com os anos de treino. O modelo utiliza, portanto, **25 variáveis**: as 23 preditoras e as duas derivadas do município.
 
 ---
 
@@ -498,7 +498,7 @@ A diferença de 4,6 pontos percentuais entre as partições não é artefato da 
 
 Temia-se que o modelo **subestimasse** o risco no teste, por ter aprendido com anos de menor abandono. A medição não confirmou: a probabilidade média prevista para 2023 foi de 21,4%, contra 21,7% observados (ver seção *Modelo*).
 
-A variável `ANO` foi incluída para permitir que o modelo aprenda essa tendência. Registra-se, porém, que modelos baseados em árvores não extrapolam para valores não observados no treino: ao receber casos de 2023, o modelo os trata como equivalentes a 2022. Ainda assim, a variável se mostrou útil: retirá-la reduz a AUC de 0,7868 para 0,7843. Casos de anos posteriores ao treino são posicionados no nível mais recente observado, que é o comportamento desejado diante de uma tendência de alta.
+A variável `ANO` foi incluída para permitir que o modelo aprenda essa tendência. Registra-se, porém, que modelos baseados em árvores não extrapolam para valores não observados no treino: ao receber casos de 2023, o modelo os trata como equivalentes a 2022. Ainda assim, a variável se mostrou útil: retirá-la reduz a AUC de 0,7864 para 0,7841. Casos de anos posteriores ao treino são posicionados no nível mais recente observado, que é o comportamento desejado diante de uma tendência de alta.
 
 ---
 
@@ -550,7 +550,7 @@ O ganho se repete nos três cortes. Chama atenção que o volume de casos, que n
 
 As variáveis do município de notificação não acrescentam informação, já que 92,9% dos pacientes são notificados no próprio município de residência. Foram retiradas do modelo: o código permanece na base, e o modelo utiliza apenas a UF correspondente.
 
-As UFs foram mantidas. Retirá-las custa 0,0013 de AUC, o que indica que captam diferenças estaduais — provavelmente ligadas à organização dos programas de controle — que a taxa municipal não carrega sozinha.
+As UFs foram mantidas nesta etapa. Retirá-las custa 0,0013 de AUC, o que indica que captam diferenças estaduais — provavelmente ligadas à organização dos programas de controle — que a taxa municipal não carrega sozinha. Mais tarde, a UF de notificação saiu por ser redundante com a de residência (ver *Redundância: UF de notificação*). No modelo final, retirar também a UF de residência custa 0,0018, e ela continua.
 
 ### Municípios com poucos casos
 
@@ -645,13 +645,29 @@ Retirar as sete juntas e retreinar leva a AUC de 0,7870 para 0,7868, diferença 
 
 O benefício não é de desempenho, mas de produto: cada variável do modelo corresponde a um campo que o profissional de saúde preenche. A remoção elimina **cinco campos** do formulário — `IMIGRANTE` sai do modelo, mas continua sendo perguntada por integrar a contagem de vulnerabilidades, e `VULNERAB_NAO_INFORMADAS` é calculada, não preenchida.
 
+### Redundância: UF de notificação
+
+A matriz de associação entre as variáveis do modelo (`resultados/matriz_correlacao.png`, gerada por `matriz_correlacao.py`) mostrou que `UF_NOTIFICACAO` e `UF_RESIDENCIA` são praticamente a mesma variável: associação de 0,99, porque 92,9% dos pacientes são notificados no município onde moram. Como a maioria das variáveis é categórica, a matriz usa a medida adequada a cada par — Spearman entre numéricas, V de Cramér entre categóricas e razão de correlação (eta) entre uma de cada tipo —, todas de 0 a 1.
+
+A permutação não serve para decidir esse caso: embaralhar uma das duas desfaz o que o modelo aprendeu com o par, e `UF_NOTIFICACAO` aparece com queda de 0,0034. A decisão foi tomada por retreino sem ela, repetido em três cortes temporais:
+
+| Ano de teste | Com `UF_NOTIFICACAO` | Sem | Diferença |
+|---|---|---|---|
+| 2021 | 0,7721 | 0,7725 | +0,0004 |
+| 2022 | 0,7819 | 0,7812 | −0,0007 |
+| 2023 | 0,7868 | 0,7864 | −0,0004 |
+
+A diferença muda de sinal entre os cortes e fica, em média, em −0,0002: `UF_RESIDENCIA` assume o papel da outra. A variável foi retirada, e com ela o modelo deixa de usar qualquer informação do município de notificação. O formulário perde mais um campo, e um campo obrigatório. O código do município de notificação continua na base, para análises.
+
 ### Variáveis testadas e mantidas
+
+Medições no modelo final, de 25 variáveis:
 
 | Variável | Resultado |
 |---|---|
-| `TEM_DOENCA_MENTAL`, `TABAGISTA`, `MES_NOTIFICACAO`, `TESTE_MOLECULAR`, `BACILOSCOPIA_ESCARRO` | Isoladamente próximas do ruído (0,0005 a 0,0007), mas retirá-las juntas reduz a AUC de 0,7868 para 0,7857: dividem sinal entre si |
-| `ANO` | A permutação não se aplica, pois a variável é constante no teste. Retirá-la reduz a AUC de 0,7868 para 0,7843 |
-| `RACA_COR` | Retirá-la reduz a AUC de 0,7868 para 0,7864. Decisão ética pendente (ver *Questões em aberto*) |
+| `TEM_DOENCA_MENTAL`, `TABAGISTA`, `MES_NOTIFICACAO`, `TESTE_MOLECULAR`, `BACILOSCOPIA_ESCARRO` | Isoladamente próximas do ruído (0,0005 a 0,0007), mas retirá-las juntas reduz a AUC de 0,7864 para 0,7857: dividem sinal entre si |
+| `ANO` | A permutação não se aplica, pois a variável é constante no teste. Retirá-la reduz a AUC de 0,7864 para 0,7841 |
+| `RACA_COR` | Retirá-la reduz a AUC de 0,7864 para 0,7862. Decisão ética pendente (ver *Questões em aberto*) |
 
 ---
 
@@ -663,7 +679,7 @@ O benefício não é de desempenho, mas de produto: cada variável do modelo cor
 | Árvores | 200 |
 | Profundidade máxima | 6 |
 | Taxa de aprendizado | 0,1 |
-| Variáveis | 26 |
+| Variáveis | 25 |
 | Treino | 2015 a 2022 (585.912 casos) |
 | Teste | 2023 (85.618 casos) |
 
@@ -688,9 +704,9 @@ Testou-se a escolha do número de árvores por parada antecipada, usando 2022 co
 
 | Métrica | Valor |
 |---|---|
-| AUC | 0,7868 |
-| KS | 0,430 |
-| Brier | 0,1349 |
+| AUC | 0,7864 |
+| KS | 0,431 |
+| Brier | 0,1350 |
 | Probabilidade média prevista | 21,4% |
 | Abandono observado | 21,7% |
 
@@ -701,11 +717,11 @@ As faixas são definidas por percentil do risco previsto no teste. Alto e Muito 
 | Faixa | Pacientes | Risco previsto | Abandono observado | Parcela dos abandonos |
 |---|---|---|---|---|
 | Muito alto | 10% | 65,6% | 65,0% | 29,9% |
-| Alto | 20% | 35,6% | 36,3% | 33,4% |
-| Moderado | 30% | 17,0% | 17,4% | 24,1% |
-| Baixo | 40% | 6,5% | 6,8% | 12,6% |
+| Alto | 20% | 35,7% | 36,2% | 33,3% |
+| Moderado | 30% | 17,1% | 17,4% | 24,1% |
+| Baixo | 40% | 6,5% | 6,9% | 12,7% |
 
-A diferença entre risco previsto e abandono observado não passa de 0,7 ponto percentual em nenhuma faixa.
+A diferença entre risco previsto e abandono observado não passa de 0,6 ponto percentual em nenhuma faixa.
 
 **Com a mesma capacidade de acompanhamento de hoje, a priorização pelo modelo alcança 63% dos pacientes que abandonaram o tratamento**, contra 30% esperados numa escolha sem critério. No grupo priorizado, a taxa de abandono é de 46%, mais que o dobro da média.
 
@@ -715,22 +731,21 @@ A diferença entre risco previsto e abandono observado não passa de 0,7 ponto p
 
 ### Mesmo preparo no treino e na predição
 
-O sistema recebe os campos do formulário e reconstrói as 26 variáveis do modelo com as mesmas regras do tratamento:
+O sistema recebe os campos do formulário e reconstrói as 25 variáveis do modelo com as mesmas regras do tratamento:
 
 | Campo do formulário | Variáveis do modelo |
 |---|---|
 | Datas de notificação, diagnóstico e início do tratamento | `ANO`, `MES_NOTIFICACAO`, `DIAS_DIAG_TRAT`, com a mesma regra de −30 a 365 dias |
 | Município de residência | `UF_RESIDENCIA`, `VOL_MUN_RES`, `TX_MUN_RES`, a partir de tabelas salvas junto com o modelo |
-| Município de notificação | `UF_NOTIFICACAO` |
 | Sete campos de vulnerabilidade | Os seis que são variáveis do modelo e `QTD_VULNERABILIDADES` |
 
-Para verificar a equivalência, 2.000 pacientes de 2023 foram reconstruídos como se tivessem sido digitados no formulário. Cinco (0,25%) foram recusados por terem campo obrigatório em branco, conforme a regra descrita a seguir. Nos demais, a probabilidade calculada pelo sistema é idêntica à do pipeline de treino em 99,9% dos casos. O teste identificou uma divergência — a regra de descarte de intervalos entre diagnóstico e tratamento não havia sido replicada —, corrigida em seguida. Das duas diferenças restantes, uma decorre de registro em que a UF informada no SINAN diverge do código do município; o sistema deriva a UF do próprio código.
+Para verificar a equivalência, 2.000 pacientes de 2023 foram reconstruídos como se tivessem sido digitados no formulário. Cinco (0,25%) foram recusados por terem campo obrigatório em branco, conforme a regra descrita a seguir. Nos demais, a probabilidade calculada pelo sistema é idêntica à do pipeline de treino em 99,8% dos casos (1.991 de 1.995). O teste identificou uma divergência — a regra de descarte de intervalos entre diagnóstico e tratamento não havia sido replicada —, corrigida em seguida. Das quatro diferenças restantes, uma decorre de registro em que a UF informada no SINAN diverge do código do município; o sistema deriva a UF do próprio código. As outras três vêm do arredondamento da taxa do município, gravada com cinco casas decimais junto com o modelo: quando o valor cai exatamente num ponto de corte de uma árvore, o arredondamento muda o caminho, e a probabilidade varia entre 0,01 e 0,17 ponto percentual.
 
 ### Campos obrigatórios
 
-O teste revelou um problema: uma paciente com apenas idade e sexo informados recebia risco de 89%. A causa está em como o modelo aprende a ausência. `TIPO_ENTRADA`, as UFs e o município nunca ou quase nunca ficam vazios no histórico; diante da ausência deles, o modelo segue um caminho que nunca foi calibrado por dados reais, e o resultado é arbitrário.
+O teste revelou um problema: uma paciente com apenas idade e sexo informados recebia risco de 89%. A causa está em como o modelo aprende a ausência. `TIPO_ENTRADA`, a UF e o município de residência nunca ou quase nunca ficam vazios no histórico; diante da ausência deles, o modelo segue um caminho que nunca foi calibrado por dados reais, e o resultado é arbitrário.
 
-A regra adotada deriva dos próprios dados: o treinamento registra a proporção de ausência de cada variável, e **campos vazios em menos de 1% do histórico passam a ser obrigatórios**. São dez: data de notificação, municípios de residência e de notificação, idade, sexo, tipo de entrada, forma clínica, baciloscopia, cultura de escarro e sorologia para HIV. Todos são conhecidos no momento da notificação, e os exames têm categoria explícita para quando não foram realizados.
+A regra adotada deriva dos próprios dados: o treinamento registra a proporção de ausência de cada variável, e **campos vazios em menos de 1% do histórico passam a ser obrigatórios**. São nove: data de notificação, município de residência, idade, sexo, tipo de entrada, forma clínica, baciloscopia, cultura de escarro e sorologia para HIV. Todos são conhecidos no momento da notificação, e os exames têm categoria explícita para quando não foram realizados.
 
 Nos outros catorze campos, o vazio equivale a "ignorado" — o mesmo significado do código 9 convertido em nulo no tratamento —, e a ausência é informação legítima: no histórico, fichas com uso de drogas em branco têm 21,3% de abandono, contra 17,5% nas preenchidas. Quando há campos em branco, o sistema devolve a estimativa acompanhada de aviso.
 
@@ -744,7 +759,7 @@ Casos notificados após 2022 são posicionados pelo modelo no nível de 2022, o 
 
 ### Variável `RACA_COR`
 
-Mantida na base e, até a decisão do grupo, também no modelo e no formulário. O custo técnico de retirá-la é pequeno: a AUC passa de 0,7868 para 0,7864. A decisão é, portanto, ética, não técnica, e será acompanhada da análise de viés algorítmico prevista no projeto.
+Mantida na base e, até a decisão do grupo, também no modelo e no formulário. O custo técnico de retirá-la é pequeno: a AUC passa de 0,7864 para 0,7862. A decisão é, portanto, ética, não técnica, e será acompanhada da análise de viés algorítmico prevista no projeto.
 
 **Argumento para manter:** a variável captura desigualdade real de acesso ao sistema de saúde. Excluí-la pode ocultar a disparidade em vez de corrigi-la, e impediria a auditoria.
 
@@ -770,4 +785,4 @@ O efeito observado foi **inverso ao esperado**: pacientes que se deslocam abando
 
 **Ajuste de hiperparâmetros.** Os valores atuais não foram otimizados. A única variação testada, o número de árvores por parada antecipada, não trouxe ganho.
 
-**Comparação com a literatura.** Estudo nacional com dados do SINAN e objetivo semelhante relatou AUC entre 0,71 e 0,72 [inserir referência]. O modelo deste projeto atinge 0,7868 no teste temporal, mas a comparação direta exige atenção às diferenças de período e de desenho de validação.
+**Comparação com a literatura.** Estudo nacional com dados do SINAN e objetivo semelhante relatou AUC entre 0,71 e 0,72 [inserir referência]. O modelo deste projeto atinge 0,7864 no teste temporal, mas a comparação direta exige atenção às diferenças de período e de desenho de validação.

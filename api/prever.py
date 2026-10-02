@@ -42,7 +42,7 @@ VULNERABILIDADES = ["USA_ALCOOL", "USA_DROGAS", "TABAGISTA", "TEM_DOENCA_MENTAL"
 # variaveis do modelo que vem do mesmo campo do formulario sao somadas
 # na explicacao: o usuario informou um municipio, nao "VOL" e "TX"
 GRUPO = {"VOL_MUN_RES": "municipio_residencia", "TX_MUN_RES": "municipio_residencia",
-         "UF_RESIDENCIA": "municipio_residencia", "UF_NOTIFICACAO": "municipio_notificacao",
+         "UF_RESIDENCIA": "municipio_residencia",
          "ANO": "data_notificacao", "MES_NOTIFICACAO": "data_notificacao",
          "DIAS_DIAG_TRAT": "data_inicio_tratamento"}
 
@@ -56,7 +56,7 @@ ROTULO = {
     "tabagista": "Tabagismo", "tem_doenca_mental": "Doenca mental",
     "situacao_de_rua": "Situacao de rua", "privado_liberdade": "Privado de liberdade",
     "qtd_contatos": "Numero de contatos", "qtd_vulnerabilidades": "Numero de vulnerabilidades",
-    "municipio_residencia": "Municipio de residencia", "municipio_notificacao": "UF da notificacao",
+    "municipio_residencia": "Municipio de residencia",
     "data_notificacao": "Data da notificacao",
     "data_inicio_tratamento": "Tempo entre diagnostico e inicio do tratamento",
 }
@@ -66,7 +66,7 @@ ROTULO = {
 ORIGEM = {"data_notificacao": ["ANO", "MES_NOTIFICACAO"], "data_diagnostico": ["DIAS_DIAG_TRAT"],
           "data_inicio_tratamento": ["DIAS_DIAG_TRAT"],
           "municipio_residencia": ["UF_RESIDENCIA", "TX_MUN_RES", "VOL_MUN_RES"],
-          "municipio_notificacao": ["UF_NOTIFICACAO"], "imigrante": []}
+          "imigrante": []}
 LIMITE_VAZIO = 0.01
 
 
@@ -96,7 +96,7 @@ class Preditor:
         self.booster = xgb.Booster()
         self.booster.load_model(Path(pasta) / "modelo.json")
         cat = self.meta["categorias"]
-        self.ufs = set(cat["UF_RESIDENCIA"]) | set(cat["UF_NOTIFICACAO"])
+        self.ufs = set(cat["UF_RESIDENCIA"])
 
         # campos do formulario, na ordem em que fazem sentido para quem preenche
         self.campos = {
@@ -104,7 +104,6 @@ class Preditor:
             "data_diagnostico": {"tipo": "data", "descricao": "Data do diagnostico"},
             "data_inicio_tratamento": {"tipo": "data", "descricao": "Data de inicio do tratamento"},
             "municipio_residencia": {"tipo": "municipio", "descricao": "Municipio de residencia (codigo IBGE)"},
-            "municipio_notificacao": {"tipo": "municipio", "descricao": "Municipio de notificacao (codigo IBGE)"},
             "idade": {"tipo": "numero", "descricao": "Idade"},
             "escolaridade": {"tipo": "escolaridade", "descricao": "Escolaridade", "valores": ESCOLARIDADE},
             "qtd_contatos": {"tipo": "numero", "descricao": "Numero de contatos identificados"},
@@ -126,13 +125,13 @@ class Preditor:
             cols = ORIGEM.get(nome, [nome.upper()])
             info["obrigatorio"] = bool(cols) and max(vazio[c] for c in cols) < LIMITE_VAZIO
 
-    def _municipio(self, nome, v, avisos):
+    def _municipio(self, v, avisos):
         if v in (None, ""):
             return None
         cod = str(v).strip()[:6]
         if not (cod.isdigit() and len(cod) == 6 and cod[:2] in self.ufs):
-            raise ValueError(f"{nome}: '{v}' nao e um codigo IBGE de municipio valido")
-        if nome == "municipio_residencia" and cod not in self.meta["municipio"]["taxa"]:
+            raise ValueError(f"municipio_residencia: '{v}' nao e um codigo IBGE de municipio valido")
+        if cod not in self.meta["municipio"]["taxa"]:
             avisos.append("municipio sem casos no historico: usada a taxa nacional")
         return cod
 
@@ -171,11 +170,9 @@ class Preditor:
             if not c.startswith("UF_"):
                 x[c] = d.get(c.lower())
 
-        res = self._municipio("municipio_residencia", d.get("municipio_residencia"), avisos)
-        noti = self._municipio("municipio_notificacao", d.get("municipio_notificacao"), avisos)
+        res = self._municipio(d.get("municipio_residencia"), avisos)
         t = self.meta["municipio"]
         x["UF_RESIDENCIA"] = res[:2] if res else None
-        x["UF_NOTIFICACAO"] = noti[:2] if noti else None
         x["VOL_MUN_RES"] = t["volume"].get(res, 0) if res else np.nan
         x["TX_MUN_RES"] = t["taxa"].get(res, t["media"]) if res else np.nan
 

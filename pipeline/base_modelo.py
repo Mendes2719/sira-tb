@@ -16,7 +16,9 @@ Decisoes medidas (AUC no teste 2023):
   - as mesmas variaveis para o municipio de NOTIFICACAO nao acrescentam
     nada (0,7864 sem elas): a maioria e notificada onde mora. A coluna
     continua na base, mas o modelo nao a usa.
-  - UF de notificacao e de residencia continuam: retira-las custa 0,0013.
+  - UF de residencia continua: retirar as duas UFs custa 0,0013. A de
+    notificacao saiu na selecao de variaveis (remover_variaveis.py), por
+    ser redundante com a de residencia.
 """
 
 from pathlib import Path

@@ -16,15 +16,15 @@ Avaliação com divisão temporal: treino de 2015 a 2022, teste em 2023 (85.618 
 
 | Métrica | Valor |
 |---|---|
-| AUC | 0,7868 |
-| KS | 0,430 |
-| Brier | 0,1349 |
+| AUC | 0,7864 |
+| KS | 0,431 |
+| Brier | 0,1350 |
 | Probabilidade média prevista | 21,4% |
 | Abandono observado | 21,7% |
 
 **Com capacidade de TDO para 30% dos pacientes — a cobertura atual do país —, priorizar pelo modelo alcança 63% de quem abandonou o tratamento, contra 30% numa escolha sem critério.** Nesse grupo priorizado, a taxa de abandono é de 46%, mais que o dobro da média.
 
-As probabilidades são calibradas: em nenhuma faixa de risco a diferença entre o previsto e o observado passa de 0,7 ponto percentual.
+As probabilidades são calibradas: em nenhuma faixa de risco a diferença entre o previsto e o observado passa de 0,6 ponto percentual.
 
 ---
 
@@ -38,7 +38,8 @@ As probabilidades são calibradas: em nenhuma faixa de risco a diferença entre 
 │   ├── remover_variaveis.py              3. seleção de variáveis
 │   ├── treinar_modelo.py                 4. treino e avaliação
 │   ├── base_modelo.py                    módulo comum: tipos, divisão temporal, município
-│   └── importancia_variaveis.py          análise de importância (fora da linha principal)
+│   ├── importancia_variaveis.py          análise de importância (fora da linha principal)
+│   └── matriz_correlacao.py              matriz de associação (fora da linha principal)
 ├── api/                                  uso do modelo treinado
 │   ├── prever.py                         predição por linha de comando ou como biblioteca
 │   └── api.py                            API REST (FastAPI)
@@ -52,10 +53,12 @@ As probabilidades são calibradas: em nenhuma faixa de risco a diferença entre 
 │   │   └── TuberculoseDadosBrutos.csv    saída do passo 1
 │   └── processados/
 │       ├── TuberculoseDadosTratados.csv  saída do passo 2 (37 colunas)
-│       └── TuberculoseDadosModelo.csv    saída do passo 3 (30 colunas)
-├── resultados/                           gerado por importancia_variaveis.py
+│       └── TuberculoseDadosModelo.csv    saída do passo 3 (29 colunas)
+├── resultados/                           gerado pelas duas análises
 │   ├── importancia_variaveis.csv
-│   └── importancia_variaveis.png
+│   ├── importancia_variaveis.png
+│   ├── matriz_correlacao.csv
+│   └── matriz_correlacao.png
 ├── exemplos/
 │   └── paciente_exemplo.json             exemplo de entrada para prever.py e a API
 ├── docs/
@@ -98,12 +101,12 @@ python pipeline/treinar_modelo.py
 |---|---|---|---|
 | 1 | `baixar_tuberculose.py` | PySUS e `dados/brutos/TUBEBR16.dbc` | `dados/brutos/TuberculoseDadosBrutos.csv` |
 | 2 | `tratar_tuberculose.py` | `dados/brutos/TuberculoseDadosBrutos.csv` | `dados/processados/TuberculoseDadosTratados.csv` (37 colunas) |
-| 3 | `remover_variaveis.py` | `dados/processados/TuberculoseDadosTratados.csv` | `dados/processados/TuberculoseDadosModelo.csv` (30 colunas) |
+| 3 | `remover_variaveis.py` | `dados/processados/TuberculoseDadosTratados.csv` | `dados/processados/TuberculoseDadosModelo.csv` (29 colunas) |
 | 4 | `treinar_modelo.py` | `dados/processados/TuberculoseDadosModelo.csv` | `modelo/modelo.json`, `modelo/metadados.json` |
 
 O ano de 2016 não é servido pelo FTP do DATASUS através da biblioteca e precisou ser baixado manualmente em formato DBC. O arquivo está versionado em `dados/brutos/TUBEBR16.dbc`, e o passo 1 o converte e junta aos demais anos.
 
-`base_modelo.py` não é executado diretamente: é importado pelos passos 3 e 4. `importancia_variaveis.py` é opcional e pode rodar depois do passo 2; ele grava em `resultados/` a tabela e o gráfico de importância usados na documentação, e nada de que o sistema dependa.
+`base_modelo.py` não é executado diretamente: é importado pelos passos 3 e 4. As duas análises são opcionais e gravam em `resultados/` as tabelas e os gráficos usados na documentação, nada de que o sistema dependa: `importancia_variaveis.py` roda depois do passo 2, sobre todas as variáveis candidatas, e `matriz_correlacao.py` roda depois do passo 3, sobre as variáveis do modelo.
 
 Refaça a partir do passo alterado sempre que mexer no tratamento ou na lista de variáveis. As tabelas de município e a lista de categorias são geradas no treino e gravadas no `metadados.json`, então retreinar sem refazer o tratamento não resolve mudança de coluna.
 
@@ -121,16 +124,16 @@ python api/prever.py                                  # pergunta campo a campo
 Saída:
 
 ```
-Probabilidade estimada de abandono: 56.0%
-Faixa de risco: Muito alto (risco maior que 92% dos pacientes)
+Probabilidade estimada de abandono: 60.6%
+Faixa de risco: Muito alto (risco maior que 94% dos pacientes)
 
 Partindo de 16.8%, o ponto de partida do modelo,
 os fatores que mais pesaram foram:
-   +25.5 p.p.  Tipo de entrada: Reingresso apos abandono
-    +6.1 p.p.  Uso de drogas ilicitas: Sim
-    +5.1 p.p.  Data da notificacao: 2026-09-10
-    +4.4 p.p.  Numero de vulnerabilidades: 3
-    -3.7 p.p.  Sorologia para HIV: Negativo
+   +25.8 p.p.  Tipo de entrada: Reingresso apos abandono
+    +6.5 p.p.  Uso de drogas ilicitas: Sim
+    +5.5 p.p.  Data da notificacao: 2026-09-10
+    +3.8 p.p.  Numero de vulnerabilidades: 3
+    +3.7 p.p.  Idade: 34
 ```
 
 ### API
@@ -156,13 +159,13 @@ Resposta de `/prever`:
 
 ```json
 {
-  "probabilidade": 0.5603,
+  "probabilidade": 0.6062,
   "faixa": "Muito alto",
-  "percentil": 92,
+  "percentil": 94,
   "probabilidade_base": 0.1683,
   "fatores": [
     {"fator": "Tipo de entrada", "valor": "Reingresso apos abandono",
-     "efeito": "aumenta", "pontos_percentuais": 25.5, "peso": 1.066}
+     "efeito": "aumenta", "pontos_percentuais": 25.8, "peso": 1.058}
   ],
   "avisos": []
 }
@@ -176,11 +179,11 @@ O CORS está liberado para desenvolvimento e precisa ser restringido antes de qu
 
 **Algoritmo.** XGBoost, classificação binária, 200 árvores, profundidade 6. Valores nulos e variáveis categóricas são tratados nativamente. A interpretação de cada predição usa SHAP, calculado pelo próprio XGBoost — é uma técnica de explicação sobre o mesmo modelo, não um segundo algoritmo. Cada fator é apresentado em pontos percentuais: quanto a probabilidade cairia se aquele fator fosse retirado da conta.
 
-**Variáveis.** 26, todas disponíveis no momento da notificação. Qualquer campo que só existe durante ou depois do tratamento foi removido, para o modelo não aprender com informação que não teria na hora de decidir.
+**Variáveis.** 25, todas disponíveis no momento da notificação. Qualquer campo que só existe durante ou depois do tratamento foi removido, para o modelo não aprender com informação que não teria na hora de decidir.
 
 **Município.** O código do município tem mais de cinco mil categorias e, usado diretamente, piora o modelo. Ele entra como duas variáveis numéricas — volume de casos e taxa histórica de abandono —, calculadas apenas com os anos de treino e salvas junto com o modelo. A taxa de municípios com poucos casos é suavizada em direção à média nacional.
 
-**Campos obrigatórios.** Dez dos vinte e quatro campos do formulário são obrigatórios. A regra vem dos dados: campos que quase nunca ficaram vazios no histórico não ensinaram ao modelo o que a ausência significa, e deixá-los em branco produziria um palpite arbitrário. Nos demais, o vazio equivale a "ignorado", que é informação legítima.
+**Campos obrigatórios.** Nove dos vinte e três campos do formulário são obrigatórios. A regra vem dos dados: campos que quase nunca ficaram vazios no histórico não ensinaram ao modelo o que a ausência significa, e deixá-los em branco produziria um palpite arbitrário. Nos demais, o vazio equivale a "ignorado", que é informação legítima.
 
 O detalhamento de cada decisão, com as medições que a sustentam, está em [`docs/tratamento_e_variaveis.md`](docs/tratamento_e_variaveis.md).
 
@@ -194,7 +197,7 @@ O detalhamento de cada decisão, com as medições que a sustentam, está em [`d
 
 **Dados incompletos elevam a estimativa.** No histórico, fichas mal preenchidas estão associadas a mais abandono, e o modelo aprendeu isso. Quando há campos em branco, a resposta vem acompanhada de aviso.
 
-**A variável `RACA_COR` continua no modelo** enquanto o grupo não decide sobre seu uso. Retirá-la custa 0,0004 de AUC, ou seja, a decisão é ética e não técnica. Ela será acompanhada da auditoria de viés prevista no projeto.
+**A variável `RACA_COR` continua no modelo** enquanto o grupo não decide sobre seu uso. Retirá-la custa 0,0002 de AUC, ou seja, a decisão é ética e não técnica. Ela será acompanhada da auditoria de viés prevista no projeto.
 
 **Os dados são anonimizados.** Os microdados do SINAN não identificam pacientes nem unidades de saúde, e o `metadados.json` guarda apenas categorias, métricas e tabelas agregadas por município.
 
