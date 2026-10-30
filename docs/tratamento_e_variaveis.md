@@ -3,7 +3,7 @@
 **Base:** microdados do SINAN — Tuberculose (DATASUS), 2015 a 2023
 **Registros:** 671.530 casos com desfecho de cura ou abandono
 **Colunas:** 97 no arquivo bruto → 37 na base tratada → 29 na base do modelo
-**Modelo:** XGBoost com 25 variáveis, AUC de 0,7864 no teste de 2023
+**Modelo:** XGBoost com 25 variáveis, AUC de 0,7886 no teste de 2023
 
 ---
 
@@ -485,20 +485,23 @@ A amplitude da taxa de abandono entre categorias indica o sinal disponível para
 | **Derivadas agregadas** | `QTD_VULNERABILIDADES`, `VULNERAB_NAO_INFORMADAS` |
 | **Derivadas temporais** | `DIAS_DIAG_TRAT`, `MES_NOTIFICACAO` |
 
-As três datas de controle não entram no modelo. São utilizadas para a divisão temporal entre treino e teste, que reproduz a condição real de uso: treinar com dados do passado e prever casos futuros.
+As três datas de controle não entram no modelo. São utilizadas para a divisão temporal entre treino, validação e teste, que reproduz a condição real de uso: treinar com dados do passado e prever casos futuros.
 
 ### Divisão temporal
 
-| Partição | Período | Casos | Taxa de abandono |
-|---|---|---|---|
-| Treino | 2015 a 2022 | 585.912 | 17,1% |
-| Teste | 2023 | 85.618 | 21,7% |
+| Partição | Período | Casos | Taxa de abandono | Uso |
+|---|---|---|---|---|
+| Treino | 2015 a 2021 | 504.903 | 16,6% | Ajuste dos modelos |
+| Validação | 2022 | 81.009 | 20,4% | Escolha de hiperparâmetros, do número de árvores e das faixas de risco |
+| Teste | 2023 | 85.618 | 21,7% | Avaliação final, usada uma única vez |
 
-A diferença de 4,6 pontos percentuais entre as partições não é artefato da divisão: reflete o crescimento real da taxa de abandono ao longo do período, que sobe de 14,8% em 2015 para 21,7% em 2023.
+Depois das escolhas feitas na validação, o modelo final é retreinado com treino e validação juntos (2015 a 2022, 585.912 casos) e avaliado no teste. O ano a mais importa: com os mesmos parâmetros, treinar até 2022 em vez de 2021 leva a AUC no teste de 0,7833 para 0,7864. A comparação entre esta divisão, a divisão aleatória 70/15/15 e a temporal 70/15/15 está em `docs/reuniao_validacao_modelos.md`.
+
+A diferença de 5,1 pontos percentuais entre treino e teste não é artefato da divisão: reflete o crescimento real da taxa de abandono ao longo do período, que sobe de 14,8% em 2015 para 21,7% em 2023.
 
 Temia-se que o modelo **subestimasse** o risco no teste, por ter aprendido com anos de menor abandono. A medição não confirmou: a probabilidade média prevista para 2023 foi de 21,4%, contra 21,7% observados (ver seção *Modelo*).
 
-A variável `ANO` foi incluída para permitir que o modelo aprenda essa tendência. Registra-se, porém, que modelos baseados em árvores não extrapolam para valores não observados no treino: ao receber casos de 2023, o modelo os trata como equivalentes a 2022. Ainda assim, a variável se mostrou útil: retirá-la reduz a AUC de 0,7864 para 0,7841. Casos de anos posteriores ao treino são posicionados no nível mais recente observado, que é o comportamento desejado diante de uma tendência de alta.
+A variável `ANO` foi incluída para permitir que o modelo aprenda essa tendência. Registra-se, porém, que modelos baseados em árvores não extrapolam para valores não observados no treino: ao receber casos de 2023, o modelo os trata como equivalentes a 2022. Ainda assim, a variável se mostrou útil: retirá-la reduz a AUC de 0,7864 para 0,7841 (configuração de referência, 200 árvores). Casos de anos posteriores ao treino são posicionados no nível mais recente observado, que é o comportamento desejado diante de uma tendência de alta.
 
 ---
 
@@ -661,7 +664,7 @@ A diferença muda de sinal entre os cortes e fica, em média, em −0,0002: `UF_
 
 ### Variáveis testadas e mantidas
 
-Medições no modelo final, de 25 variáveis:
+Medições com as 25 variáveis do modelo, na configuração de referência (200 árvores, treino 2015 a 2022, teste 2023):
 
 | Variável | Resultado |
 |---|---|
@@ -676,14 +679,16 @@ Medições no modelo final, de 25 variáveis:
 | Parâmetro | Valor |
 |---|---|
 | Algoritmo | XGBoost, classificação binária |
-| Árvores | 200 |
+| Árvores | 1.156 (parada antecipada na validação) |
 | Profundidade máxima | 6 |
-| Taxa de aprendizado | 0,1 |
+| Taxa de aprendizado | 0,025 |
+| Demais hiperparâmetros | `min_child_weight` 5,5; `subsample` 0,66; `colsample_bytree` 0,96; `reg_lambda` 15,9; `gamma` 0,14 |
 | Variáveis | 25 |
-| Treino | 2015 a 2022 (585.912 casos) |
+| Escolha dos hiperparâmetros | Treino 2015 a 2021, validação 2022 |
+| Treino do modelo final | 2015 a 2022 (585.912 casos) |
 | Teste | 2023 (85.618 casos) |
 
-Variáveis categóricas e valores nulos são tratados nativamente pelo algoritmo. O modelo salvo para uso no sistema é exatamente o modelo avaliado.
+Variáveis categóricas e valores nulos são tratados nativamente pelo algoritmo. O modelo salvo para uso no sistema é exatamente o modelo avaliado no teste.
 
 ### Sem ponderação de classes
 
@@ -696,34 +701,40 @@ A configuração inicial compensava o desbalanceamento entre as classes com pond
 
 Com abandono real de 21,7% em 2023, a versão ponderada atribuiria aos pacientes, em média, mais que o dobro do risco real. Como o sistema apresenta a probabilidade ao profissional de saúde, a calibração é requisito, não detalhe. A ponderação foi retirada.
 
-### Número de árvores
+### Hiperparâmetros e número de árvores
 
-Testou-se a escolha do número de árvores por parada antecipada, usando 2022 como validação dentro do período de treino, sem tocar no teste. O procedimento indicou 289 árvores, com AUC de 0,7862, contra 0,7859 com 200 — diferença dentro do ruído. Manteve-se 200.
+Os hiperparâmetros foram escolhidos na validação de 2022, sem tocar no teste: 12 configurações por grid search e 25 por random search. A melhor, do random search, teve AUC de 0,7837 na validação, contra 0,7812 da configuração de referência (200 árvores, profundidade 6, taxa de aprendizado 0,1). O número de árvores é definido por parada antecipada: o treino para quando a AUC da validação deixa de melhorar por 50 árvores seguidas, o que deu 1.156 árvores.
+
+A busca também foi feita para regressão logística, árvore de decisão, random forest e SVM, e o XGBoost foi o melhor em todas as métricas. Os resultados completos estão em `docs/reuniao_validacao_modelos.md`.
 
 ### Resultados no teste (2023)
 
 | Métrica | Valor |
 |---|---|
-| AUC | 0,7864 |
-| KS | 0,431 |
-| Brier | 0,1350 |
+| AUC | 0,7886 |
+| KS | 0,434 |
+| Brier | 0,1346 |
 | Probabilidade média prevista | 21,4% |
 | Abandono observado | 21,7% |
 
+A AUC é de 0,8114 no treino (2015 a 2022), 0,7837 na validação e 0,7886 no teste: não há queda da validação para o teste. O treino verifica isso a cada execução e avisa se a AUC cair mais de 0,01 da validação para o teste.
+
 ### Faixas de risco
 
-As faixas são definidas por percentil do risco previsto no teste. Alto e Muito alto somam 30% dos pacientes, o que corresponde à cobertura atual do Tratamento Diretamente Observado no país, de 30,2% em 2021 [inserir referência]. A faixa responde, assim, à pergunta prática do serviço: se só é possível acompanhar 30% dos pacientes, quais 30%?
+As faixas são definidas por percentil do risco previsto na validação (2022): Alto e Muito alto reúnem 30% dos pacientes de 2022, o que corresponde à cobertura atual do Tratamento Diretamente Observado no país, de 30,2% em 2021 [inserir referência]. A faixa responde, assim, à pergunta prática do serviço: se só é possível acompanhar 30% dos pacientes, quais 30%? Os cortes dependem só das probabilidades, não do desfecho, e não usam o teste.
+
+Resultado das faixas no teste (2023):
 
 | Faixa | Pacientes | Risco previsto | Abandono observado | Parcela dos abandonos |
 |---|---|---|---|---|
-| Muito alto | 10% | 65,6% | 65,0% | 29,9% |
-| Alto | 20% | 35,7% | 36,2% | 33,3% |
-| Moderado | 30% | 17,1% | 17,4% | 24,1% |
-| Baixo | 40% | 6,5% | 6,9% | 12,7% |
+| Muito alto | 11,5% | 63,5% | 63,2% | 33,6% |
+| Alto | 20,4% | 33,5% | 34,1% | 32,1% |
+| Moderado | 29,4% | 16,3% | 16,7% | 22,7% |
+| Baixo | 38,6% | 6,3% | 6,6% | 11,7% |
 
-A diferença entre risco previsto e abandono observado não passa de 0,6 ponto percentual em nenhuma faixa.
+A diferença entre risco previsto e abandono observado não passa de 0,7 ponto percentual em nenhuma faixa.
 
-**Com a mesma capacidade de acompanhamento de hoje, a priorização pelo modelo alcança 63% dos pacientes que abandonaram o tratamento**, contra 30% esperados numa escolha sem critério. No grupo priorizado, a taxa de abandono é de 46%, mais que o dobro da média.
+Como o risco geral subiu de 2022 para 2023, as faixas Alto e Muito alto reuniram 32,0% dos pacientes de 2023, e não 30%. Esse grupo concentra 65,7% dos pacientes que abandonaram o tratamento, e nele a taxa de abandono é de 44,6%, o dobro da média. Priorizando exatamente 30% dos pacientes de 2023, o modelo alcança 63,5% dos abandonos, contra 30% esperados numa escolha sem critério. As faixas devem ser recalculadas a cada retreino.
 
 ---
 
@@ -739,7 +750,7 @@ O sistema recebe os campos do formulário e reconstrói as 25 variáveis do mode
 | Município de residência | `UF_RESIDENCIA`, `VOL_MUN_RES`, `TX_MUN_RES`, a partir de tabelas salvas junto com o modelo |
 | Sete campos de vulnerabilidade | Os seis que são variáveis do modelo e `QTD_VULNERABILIDADES` |
 
-Para verificar a equivalência, 2.000 pacientes de 2023 foram reconstruídos como se tivessem sido digitados no formulário. Cinco (0,25%) foram recusados por terem campo obrigatório em branco, conforme a regra descrita a seguir. Nos demais, a probabilidade calculada pelo sistema é idêntica à do pipeline de treino em 99,8% dos casos (1.991 de 1.995). O teste identificou uma divergência — a regra de descarte de intervalos entre diagnóstico e tratamento não havia sido replicada —, corrigida em seguida. Das quatro diferenças restantes, uma decorre de registro em que a UF informada no SINAN diverge do código do município; o sistema deriva a UF do próprio código. As outras três vêm do arredondamento da taxa do município, gravada com cinco casas decimais junto com o modelo: quando o valor cai exatamente num ponto de corte de uma árvore, o arredondamento muda o caminho, e a probabilidade varia entre 0,01 e 0,17 ponto percentual.
+Para verificar a equivalência, 2.000 pacientes de 2023 foram reconstruídos como se tivessem sido digitados no formulário. Cinco (0,25%) foram recusados por terem campo obrigatório em branco, conforme a regra descrita a seguir. Nos demais, a probabilidade calculada pelo sistema é idêntica à do pipeline de treino em 99,9% dos casos (1.994 de 1.995). O teste identificou duas divergências, corrigidas em seguida: a regra de descarte de intervalos entre diagnóstico e tratamento não havia sido replicada, e a taxa do município era gravada com cinco casas decimais, o que às vezes a fazia cair do outro lado de um ponto de corte das árvores. Hoje a taxa é gravada sem arredondamento. A diferença restante decorre de registro em que a UF informada no SINAN diverge do código do município; o sistema deriva a UF do próprio código.
 
 ### Campos obrigatórios
 
@@ -759,7 +770,7 @@ Casos notificados após 2022 são posicionados pelo modelo no nível de 2022, o 
 
 ### Variável `RACA_COR`
 
-Mantida na base e, até a decisão do grupo, também no modelo e no formulário. O custo técnico de retirá-la é pequeno: a AUC passa de 0,7864 para 0,7862. A decisão é, portanto, ética, não técnica, e será acompanhada da análise de viés algorítmico prevista no projeto.
+Mantida na base e, até a decisão do grupo, também no modelo e no formulário. O custo técnico de retirá-la é pequeno: na configuração de referência, a AUC passa de 0,7864 para 0,7862. A decisão é, portanto, ética, não técnica, e será acompanhada da análise de viés algorítmico prevista no projeto.
 
 **Argumento para manter:** a variável captura desigualdade real de acesso ao sistema de saúde. Excluí-la pode ocultar a disparidade em vez de corrigi-la, e impediria a auditoria.
 
@@ -783,6 +794,6 @@ O efeito observado foi **inverso ao esperado**: pacientes que se deslocam abando
 
 **Retreino com os dados mais recentes.** O modelo em uso é exatamente o avaliado, treinado com 2015 a 2022. Incorporar 2023 e os anos seguintes faz parte da manutenção prevista para o Projeto Aplicado II.
 
-**Ajuste de hiperparâmetros.** Os valores atuais não foram otimizados. A única variação testada, o número de árvores por parada antecipada, não trouxe ganho.
+**Ajuste de hiperparâmetros.** Feito por grid search e random search na validação de 2022 (ver seção *Modelo*). A cada retreino anual, a busca pode ser repetida com `pipeline/comparar_modelos.py`.
 
-**Comparação com a literatura.** Estudo nacional com dados do SINAN e objetivo semelhante relatou AUC entre 0,71 e 0,72 [inserir referência]. O modelo deste projeto atinge 0,7864 no teste temporal, mas a comparação direta exige atenção às diferenças de período e de desenho de validação.
+**Comparação com a literatura.** Estudo nacional com dados do SINAN e objetivo semelhante relatou AUC entre 0,71 e 0,72 [inserir referência]. O modelo deste projeto atinge 0,7886 no teste temporal, mas a comparação direta exige atenção às diferenças de período e de desenho de validação.
