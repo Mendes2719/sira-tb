@@ -38,7 +38,31 @@ O recall é a métrica mais importante para o sistema, porque cada paciente que 
 
 Depois das escolhas, o modelo final é treinado de novo com treino e validação juntos (2015 a 2022) e só então avaliado no teste. Esse retreino faz diferença porque o abandono cresce todo ano e 2022 é o ano mais parecido com 2023: com os mesmos parâmetros, incluir 2022 no treino aumenta a AUC no teste de 0,783 para 0,786.
 
-**Por que não sortear os pacientes em 70/15/15.** O sistema vai prever pacientes futuros. Ao sortear, os anos se misturam e a tendência de alta desaparece: treino, validação e teste ficam todos com 17,7% de abandono, enquanto na divisão por ano o teste tem 21,7%, como vai acontecer na prática. A validação sorteada também é otimista: AUC de 0,792, contra 0,781 na divisão por ano. Escolher o modelo com ela levaria a esperar um desempenho maior do que o sistema vai ter.
+### Por que não sortear os pacientes em 70/15/15
+
+O sorteio não gera um modelo ruim. O problema é que ele avalia o modelo de um jeito diferente do uso real, e isso engana na hora de escolher e de medir o resultado.
+
+**1. No uso real, o sistema sempre prevê pacientes do futuro.** O modelo é treinado com os anos que já passaram e usado com os pacientes notificados depois. A divisão por ano reproduz isso: treina com o passado e testa num ano que o modelo nunca viu. No sorteio, pacientes de 2023 vão para o treino e pacientes de 2015 vão para o teste, e o modelo é avaliado num período que já conhece, o que nunca acontece na prática.
+
+**2. O sorteio esconde a alta do abandono.** O abandono subiu de 14,8% em 2015 para 21,7% em 2023, e com o sorteio essa tendência desaparece:
+
+| Divisão | Abandono no treino | Abandono no teste |
+|---|---|---|
+| Sorteio 70/15/15 | 17,7% | 17,7% |
+| Por ano | 16,6% | 21,7% |
+
+O sistema vai encontrar a situação da segunda linha: pacientes com mais risco do que os do treino. Só a divisão por ano testa se o modelo funciona nessa situação. Foi assim que se viu, por exemplo, que as faixas de risco definidas em 2022 reúnem 32% dos pacientes de 2023, e não 30% (seção 8). Com o sorteio, isso não apareceria.
+
+**3. A validação sorteada promete mais do que o modelo entrega.** A AUC na validação foi de 0,792 com o sorteio, contra 0,781 na divisão por ano. Usar a validação sorteada para escolher hiperparâmetros e modelo levaria a esperar um resultado melhor do que o sistema vai ter.
+
+Para medir esse otimismo diretamente, um modelo foi treinado com 70% dos pacientes de 2015 a 2022, sorteados, e avaliado em dois grupos:
+
+| Avaliado em | AUC |
+|---|---|
+| 15% sorteados do mesmo período (2015 a 2022) | 0,787 |
+| Pacientes de 2023, o ano seguinte | 0,785 |
+
+Nesta base a diferença é pequena (0,002): o sorteio não erra por muito, mas erra sempre para o lado otimista e esconde a mudança no nível de risco. Como os resultados com a divisão por ano são praticamente os mesmos e ela simula o uso real, ela foi a escolhida. A divisão por ano não melhora o modelo; ela torna a avaliação fiel ao uso real.
 
 A divisão por ano ficou em 75/12/13, perto da proporção 70/15/15. Também foi testada uma divisão 70/15/15 pela data de notificação, que corta no meio de 2021 e de 2022, com resultado parecido. A divisão por ano completo foi mantida porque permite comparar com os resultados anteriores, que também usavam 2023 como teste, e combina com o retreino anual previsto para o modelo.
 
