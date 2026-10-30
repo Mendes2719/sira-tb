@@ -1,0 +1,26 @@
+﻿variavel;tipo;vazio_%;categorias
+ANO;numérica;0.0;
+SEXO;categórica (texto);0.0;2.0
+RACA_COR;categórica (texto);6.9;5.0
+ESCOLARIDADE;numérica;25.2;
+UF_RESIDENCIA;categórica (texto);0.0;27.0
+TIPO_ENTRADA;categórica (texto);0.0;6.0
+RAIO_X_TORAX;categórica (texto);1.7;4.0
+FORMA_CLINICA;categórica (texto);0.0;3.0
+USA_ALCOOL;categórica (texto);5.5;2.0
+TEM_DOENCA_MENTAL;categórica (texto);6.0;2.0
+BACILOSCOPIA_ESCARRO;categórica (texto);0.0;4.0
+CULTURA_ESCARRO;categórica (texto);0.2;4.0
+SOROLOGIA_HIV;categórica (texto);0.3;4.0
+QTD_CONTATOS;numérica;1.4;
+PRIVADO_LIBERDADE;categórica (texto);4.4;2.0
+SITUACAO_DE_RUA;categórica (texto);5.1;2.0
+USA_DROGAS;categórica (texto);6.5;2.0
+TABAGISTA;categórica (texto);6.1;2.0
+TESTE_MOLECULAR;categórica (texto);7.5;5.0
+IDADE;numérica;0.0;
+DIAS_DIAG_TRAT;numérica;2.2;
+MES_NOTIFICACAO;numérica;0.0;
+QTD_VULNERABILIDADES;numérica;1.1;
+VOL_MUN_RES;numérica;0.0;
+TX_MUN_RES;numérica;0.0;

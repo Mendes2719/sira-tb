@@ -3,6 +3,9 @@
 dados/**/*.csv
 dados/**/*.dbf
 
+# saida do modo de teste rapido de comparar_modelos.py (RAPIDO=1)
+resultados/comparacao_modelos/teste_rapido/
+
 # Python
 __pycache__/
 *.py[cod]
