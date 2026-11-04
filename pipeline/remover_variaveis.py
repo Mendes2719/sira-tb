@@ -47,12 +47,14 @@ REMOVER = {
     "UF_NOTIFICACAO":          "redundante | associacao 0,99 com UF_RESIDENCIA",
 }
 
-# Testadas e MANTIDAS:
+# Testadas e MANTIDAS (medido com as 25 variaveis do modelo, configuracao
+# de referencia, treino 2015-2022 e teste 2023):
 #   TEM_DOENCA_MENTAL, TABAGISTA, MES_NOTIFICACAO, TESTE_MOLECULAR,
 #   BACILOSCOPIA_ESCARRO: cada uma parece ruido sozinha, mas retirar
-#   as cinco juntas custa 0,0011 de AUC -- dividem sinal entre si.
-#   ANO: a permutacao nao mede (e constante no teste); retirar custa 0,0025.
-#   RACA_COR: retirar custa 0,0004. Decisao etica do grupo, nao tecnica.
+#   as cinco juntas custa 0,0007 de AUC -- dividem sinal entre si.
+#   ANO: a permutacao nao mede (e constante no teste); retirar custa 0,0023.
+#   Ver tambem avaliar_divisao_e_ano.py, que testa o ANO ano a ano.
+#   RACA_COR: retirar custa 0,0002. Decisao etica do grupo, nao tecnica.
 
 df = pd.read_csv(ENTRADA, sep=";", dtype=str)
 df.columns = df.columns.str.replace("\ufeff", "").str.strip()

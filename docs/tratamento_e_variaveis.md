@@ -1,9 +1,9 @@
 # Tratamento, seleção de variáveis e modelo
 
-**Base:** microdados do SINAN — Tuberculose (DATASUS), 2015 a 2023
-**Registros:** 671.530 casos com desfecho de cura ou abandono
-**Colunas:** 97 no arquivo bruto → 37 na base tratada → 29 na base do modelo
-**Modelo:** XGBoost com 25 variáveis, AUC de 0,7886 no teste de 2023
+- **Base:** microdados de tuberculose do SINAN (DATASUS), 2015 a 2023
+- **Registros:** 671.530 casos com desfecho de cura ou abandono
+- **Colunas:** 97 no arquivo bruto, 37 na base tratada e 29 na base do modelo
+- **Modelo:** XGBoost com 25 variáveis, AUC de 0,7886 no teste de 2023
 
 ---
 
@@ -30,11 +30,11 @@ No modelo, os códigos de município não entram diretamente: o de residência d
 
 O modelo estima o risco **no momento da notificação**, quando o tratamento começa. Qualquer campo preenchido durante ou após o tratamento é informação que não existiria na hora real da predição.
 
-Manter esses campos produziria um modelo com desempenho excelente na validação e inútil na prática, porque em produção eles estariam vazios. Este é o erro metodológico mais frequente em trabalhos de aprendizado de máquina aplicados à saúde.
+Com esses campos, o modelo teria ótimo desempenho na validação e seria inútil na prática, porque no uso real eles estariam vazios. Esse é um erro comum em trabalhos de aprendizado de máquina na área da saúde.
 
 | Coluna | O que é | Quando é preenchida |
 |---|---|---|
-| `SITUA_ENCE` | Situação de encerramento | É o próprio alvo — convertida em `ABANDONO` |
+| `SITUA_ENCE` | Situação de encerramento | É o próprio alvo, convertida em `ABANDONO` |
 | `DT_ENCERRA` | Data de encerramento | No fechamento do caso |
 | `SITUA_9_M` | Situação no 9º mês | Durante o tratamento |
 | `SITUA_12_M` | Situação no 12º mês | Durante o tratamento |
@@ -53,11 +53,11 @@ Manter esses campos produziria um modelo com desempenho excelente na validação
 
 ### Nota sobre os campos de tratamento supervisionado
 
-`TRAT_SUPER` e `TRATSUP_AT` registram se o paciente recebeu **TDO (Tratamento Diretamente Observado)** — exatamente a intervenção que o sistema pretende alocar.
+`TRAT_SUPER` e `TRATSUP_AT` registram se o paciente recebeu **TDO (Tratamento Diretamente Observado)**, que é justamente o acompanhamento que o sistema vai ajudar a distribuir.
 
-Mantê-los criaria um raciocínio circular: o modelo aprenderia que quem recebe TDO abandona menos e seria usado justamente para decidir quem recebe TDO.
+Mantê-los criaria um círculo: o modelo aprenderia que quem recebe TDO abandona menos e depois seria usado para decidir quem recebe TDO.
 
-A questão se resolve sozinha na prática: `TRATSUP_AT` está 100% vazia de 2021 em diante e `TRAT_SUPER` tem 75% de ausência após 2018.
+Na prática, os dois campos já estão quase vazios: `TRATSUP_AT` está 100% vazia de 2021 em diante e `TRAT_SUPER` tem 75% de ausência após 2018.
 
 ---
 
@@ -89,7 +89,7 @@ Campos de controle interno do sistema de informação. Não descrevem o paciente
 
 Em 2018 a ficha de notificação do SINAN para tuberculose foi reformulada. Dezoito campos deixaram de ser coletados: estão preenchidos até 2017 e **100% vazios de 2019 em diante**.
 
-Como o sistema em produção receberá casos no formato atual da ficha, essas variáveis não podem ser usadas para prever casos novos — não haveria o que preencher.
+Como o sistema em produção receberá casos no formato atual da ficha, essas variáveis não podem ser usadas para prever casos novos, porque não haveria onde preenchê-las.
 
 | Coluna | O que era |
 |---|---|
@@ -117,11 +117,11 @@ Como o sistema em produção receberá casos no formato atual da ficha, essas va
 
 ## E. Redundantes (2 colunas removidas)
 
-### E.1 — Códigos de município: mantidos como chave
+### E.1. Códigos de município: mantidos como chave
 
 Uma versão anterior do tratamento removia `MUNICIPIO_NOTIFICACAO` e `MUNICIPIO_RESIDENCIA` por alta cardinalidade (5.174 e 5.322 categorias). Os dois códigos passaram a ser **mantidos na base tratada**, mas não entram no modelo como categoria: servem de chave para as variáveis descritas na seção *Município no modelo*. Usados diretamente, pioram o desempenho; transformados em volume de casos e taxa histórica de abandono, melhoram.
 
-### E.2 — Redundância (2 colunas removidas)
+### E.2. Redundância (2 colunas removidas)
 
 | Coluna | Redundante com | Explicação |
 |---|---|---|
@@ -134,22 +134,22 @@ Uma versão anterior do tratamento removia `MUNICIPIO_NOTIFICACAO` e `MUNICIPIO_
 
 Variáveis construídas a partir dos campos originais. Nenhuma existe no arquivo bruto.
 
-### F.1 — `ABANDONO` (variável alvo)
+### F.1. `ABANDONO` (variável alvo)
 
 Construída a partir de `SITUA_ENCE`, o campo de situação de encerramento:
 
 | Valor original | Tratamento |
 |---|---|
-| 2 — Abandono | `ABANDONO = 1` |
-| 1 — Cura | `ABANDONO = 0` |
-| 3, 4 — Óbito | Registro excluído da amostra |
-| 5 — Transferência | Registro excluído (desfecho desconhecido) |
-| 6 — Mudança de diagnóstico | Registro excluído (não era tuberculose) |
-| 7, 8, 9 — Resistência, mudança de esquema, falência | Registro excluído (falha terapêutica, não abandono) |
+| 2 (abandono) | `ABANDONO = 1` |
+| 1 (cura) | `ABANDONO = 0` |
+| 3 e 4 (óbito) | Registro excluído da amostra |
+| 5 (transferência) | Registro excluído (desfecho desconhecido) |
+| 6 (mudança de diagnóstico) | Registro excluído (não era tuberculose) |
+| 7, 8 e 9 (resistência, mudança de esquema, falência) | Registro excluído (falha terapêutica, não abandono) |
 
 Após o filtro restam 671.530 casos, dos quais 17,7% são abandono.
 
-### F.2 — `IDADE`
+### F.2. `IDADE`
 
 Decodificada de `NU_IDADE_N`, que é um código de quatro dígitos onde o primeiro indica a unidade de medida:
 
@@ -162,17 +162,17 @@ Decodificada de `NU_IDADE_N`, que é um código de quatro dígitos onde o primei
 
 Valores com unidade inválida ou idade superior a 120 anos foram anulados.
 
-### F.3 — `DIAS_DIAG_TRAT`
+### F.3. `DIAS_DIAG_TRAT`
 
 Intervalo em dias entre `DATA_DIAGNOSTICO` e `DATA_INICIO_TRATAMENTO`. Mede o atraso no início do tratamento, que pode indicar dificuldade de acesso ao serviço.
 
-Valores fora do intervalo de −30 a 365 dias foram anulados por implausibilidade. A mediana é 0 — na maior parte dos casos o tratamento começa no mesmo dia do diagnóstico.
+Valores fora do intervalo de −30 a 365 dias foram anulados por implausibilidade. A mediana é 0: na maior parte dos casos o tratamento começa no mesmo dia do diagnóstico.
 
-### F.4 — `MES_NOTIFICACAO`
+### F.4. `MES_NOTIFICACAO`
 
 Mês extraído de `DATA_NOTIFICACAO`, para captar eventual sazonalidade.
 
-### F.5 — `QTD_VULNERABILIDADES`
+### F.5. `QTD_VULNERABILIDADES`
 
 Contagem de quantos fatores de vulnerabilidade o paciente acumula, entre sete campos da ficha:
 
@@ -186,9 +186,9 @@ Contagem de quantos fatores de vulnerabilidade o paciente acumula, entre sete ca
 | `PRIVADO_LIBERDADE` | `POP_LIBER` |
 | `IMIGRANTE` | `POP_IMIG` |
 
-Os sete componentes permanecem na base como variáveis individuais. A contagem não os substitui: ela expressa o **efeito cumulativo**, que o modelo captaria apenas por meio de interações profundas entre as sete variáveis binárias.
+Os sete componentes permanecem na base como variáveis individuais. A contagem não os substitui. Ela mostra o efeito de acumular fatores, que o modelo só perceberia combinando as sete variáveis ao longo de várias divisões das árvores.
 
-`PROFISSIONAL_SAUDE` **não** integra a contagem. Trata-se de população especial de vigilância epidemiológica, não de fator de vulnerabilidade social.
+`PROFISSIONAL_SAUDE` não entra na contagem, porque é uma população especial da vigilância epidemiológica, e não um fator de vulnerabilidade social.
 
 Taxa de abandono por número de vulnerabilidades acumuladas:
 
@@ -203,15 +203,15 @@ Taxa de abandono por número de vulnerabilidades acumuladas:
 | 6 | 45 | 51,1% |
 | Não informado | 7.621 | 18,5% |
 
-A progressão é praticamente monotônica. Os 7 casos com todas as sete vulnerabilidades foram omitidos da tabela por representarem amostra insuficiente.
+O abandono sobe a cada fator a mais. Os 7 casos com as sete vulnerabilidades ficaram fora da tabela por serem poucos.
 
-### F.6 — `VULNERAB_NAO_INFORMADAS`
+### F.6. `VULNERAB_NAO_INFORMADAS`
 
 Contagem de quantos dos sete campos de vulnerabilidade estão em branco.
 
-Esta variável corrige um problema conceitual: um campo vazio **não significa ausência de vulnerabilidade**. Sem ela, um paciente sem informação seria contabilizado como equivalente a um paciente que declarou não possuir nenhum fator.
+Um campo vazio não quer dizer que o paciente não tem a vulnerabilidade. Sem essa variável, um paciente sem informação contaria igual a um paciente que declarou não ter nenhum fator.
 
-A distinção é empiricamente relevante:
+Os dados mostram que a diferença importa:
 
 | Situação | Casos | Abandono |
 |---|---|---|
@@ -220,7 +220,7 @@ A distinção é empiricamente relevante:
 | Dois campos em branco | 10.402 | 22,4% |
 | Seis campos em branco | 4.369 | 25,3% |
 
-A própria ausência de informação é preditiva — provavelmente porque reflete a qualidade do registro e do acompanhamento na unidade de saúde.
+A falta de informação já indica risco, provavelmente porque reflete a qualidade do registro e do acompanhamento na unidade de saúde.
 
 Quando os sete campos estão em branco (7.621 casos), `QTD_VULNERABILIDADES` é anulada em vez de registrar zero.
 
@@ -228,11 +228,11 @@ A variável permanece na base tratada, mas foi retirada do modelo na seleção d
 
 **Nota sobre a ordem de cálculo.** As duas contagens são computadas **depois** da tradução dos códigos para texto. A ordem importa: a função de tradução converte em nulo qualquer código ausente do dicionário de mapeamento. Calculadas antes, o campo `POP_IMIG` produzia 6.282 registros com `VULNERAB_NAO_INFORMADAS` subestimada em uma unidade, porque os nulos gerados pela tradução ainda não existiam no momento da contagem.
 
-### F.7 — `REINGRESSO_APOS_ABANDONO` (criada e posteriormente removida)
+### F.7. `REINGRESSO_APOS_ABANDONO` (criada e posteriormente removida)
 
-Indicador binário derivado de `TIPO_ENTRADA`, isolando a categoria "Reingresso após abandono". Foi removida por redundância — ver seção E.2.
+Indicador binário derivado de `TIPO_ENTRADA`, isolando a categoria "Reingresso após abandono". Foi removida por redundância (ver seção E.2).
 
-Registra-se a criação porque o histórico de abandono anterior é o preditor mais forte da base: a taxa de abandono entre pacientes nessa condição é de 51,4%, contra 14,6% nos demais.
+Ela aparece aqui porque o abandono anterior é o preditor mais forte da base: a taxa de abandono entre pacientes nessa condição é de 51,4%, contra 14,6% nos demais.
 
 ---
 
@@ -246,15 +246,15 @@ Essa conversão também alinhou as duas versões da ficha: a anterior a 2018 reg
 
 ### Exceção: escolaridade
 
-`CS_ESCOL_N` ficou fora dessa regra. Nela o código `0` significa **analfabeto**, uma categoria legítima. Aplicar a regra genérica eliminaria 37.311 registros — justamente o grupo de maior vulnerabilidade social.
+`CS_ESCOL_N` ficou fora dessa regra. Nela o código `0` significa **analfabeto**, uma categoria legítima. Aplicar a regra genérica eliminaria 37.311 registros, justamente do grupo de maior vulnerabilidade social.
 
 A variável foi mantida como escala ordinal numérica de 0 a 8 (analfabeto a superior completo). Como número, o modelo de árvore aprende a ordem; convertida em texto, essa informação se perderia.
 
-A relação com o desfecho não é linear — o abandono cresce até a faixa de 5ª a 8ª série (21,2%) e depois decresce até o ensino superior completo (6,8%), com analfabetos em 15,1%. Um modelo linear não capturaria esse formato.
+A relação com o desfecho não é linear: o abandono cresce até a faixa de 5ª a 8ª série (21,2%) e depois decresce até o ensino superior completo (6,8%), com analfabetos em 15,1%. Um modelo linear não capturaria esse formato.
 
 ### Padronização de códigos geográficos
 
-O arquivo de 2016, obtido manualmente em formato DBC, trazia códigos municipais de 6 dígitos, enquanto o restante da base utiliza 7. Sem padronização, o mesmo município apareceria como duas categorias distintas — a contagem de municípios distintos era de 8.470, superior aos 5.570 existentes no país.
+O arquivo de 2016, obtido manualmente em formato DBC, trazia códigos municipais de 6 dígitos, enquanto o restante da base utiliza 7. Sem padronização, o mesmo município apareceria como duas categorias diferentes. A contagem de municípios distintos chegava a 8.470, superior aos 5.570 existentes no país.
 
 Após o truncamento para 6 dígitos e a validação por expressão regular, a contagem passou a 5.174 municípios de notificação e 5.322 de residência. Nas UFs, um código inválido foi eliminado, restando exatamente 27.
 
@@ -266,7 +266,7 @@ As datas sentinela do DATASUS (`18991230` e `19000101`, que representam "sem dat
 
 ### Datas com ano implausível
 
-A anulação das sentinelas não alcança erros de digitação que resultam em datas sintaticamente válidas. Foram identificados 45 registros com `DATA_INICIO_TRATAMENTO` nos anos de 1922, 2002, 2025 e 2026 — todos fora do período coberto pela base.
+A anulação das sentinelas não alcança erros de digitação que resultam em datas sintaticamente válidas. Foram identificados 45 registros com `DATA_INICIO_TRATAMENTO` nos anos de 1922, 2002, 2025 e 2026, todos fora do período coberto pela base.
 
 Acrescentou-se validação por faixa: datas fora do intervalo de 2014 a 2024 são anuladas. O limite superior é 2024 e não 2023 porque o tratamento de casos notificados no fim de 2023 pode iniciar no ano seguinte.
 
@@ -292,11 +292,11 @@ As proporções, todas inferiores a 0,5%, foram consideradas dentro do esperado 
 
 O algoritmo XGBoost trata valores nulos nativamente, aprendendo em cada nó da árvore para qual lado direcionar os registros incompletos.
 
-A imputação seria contraproducente neste caso: os dados demonstram que a ausência é informativa. Em `SITUACAO_DE_RUA`, por exemplo, a taxa de abandono é de 16,3% entre quem respondeu "não" e 18,4% entre os registros em branco — imputar a moda equivaleria a afirmar que os dois grupos são equivalentes.
+A imputação seria contraproducente neste caso: os dados demonstram que a ausência é informativa. Em `SITUACAO_DE_RUA`, por exemplo, a taxa de abandono é de 16,3% entre quem respondeu "não" e 18,4% entre os registros em branco. Imputar a moda seria tratar os dois grupos como iguais.
 
 A ausência só é informativa, porém, onde ela de fato ocorreu no histórico. Campos que quase nunca ficaram vazios, como `TIPO_ENTRADA`, não ensinaram ao modelo o que a ausência significa. Isso motivou a regra de campos obrigatórios na predição, descrita em *Uso do modelo em produção*.
 
-Caso a equipe utilize regressão logística como modelo de referência, a imputação será necessária, pois esse algoritmo não aceita valores nulos. A estratégia prevista é criar categoria explícita "Não informado" nas variáveis categóricas e imputar a mediana nas numéricas, acompanhada de variável indicadora de ausência.
+Na comparação com regressão logística, árvore de decisão, random forest e SVM, que não aceitam valores nulos, a imputação foi necessária. Nas variáveis categóricas o vazio virou a categoria "Ignorado", e nas numéricas recebeu a mediana do treino, com uma coluna extra indicando que o campo estava vazio.
 
 ---
 
@@ -373,21 +373,19 @@ Contagem de valores preenchidos e ausentes em cada uma das 37 colunas, sobre os 
 | Extrapulmonar | 62,6% |
 | Pulmonar + Extrapulmonar | 72,0% |
 
-Mesmo entre os casos extrapulmonares, nos quais o exame é indicado, quase dois terços dos registros estão vazios. Além disso, a variável possui categoria explícita "Não realizado", utilizada em apenas 18.353 registros — se a ausência representasse a não realização do exame, essa categoria seria muito mais frequente.
+Mesmo entre os casos extrapulmonares, nos quais o exame é indicado, quase dois terços dos registros estão vazios. Além disso, a variável possui categoria explícita "Não realizado", utilizada em apenas 18.353 registros. Se a ausência representasse a não realização do exame, essa categoria seria muito mais frequente.
 
-O contraste com outras variáveis reforça a conclusão. A ficha do SINAN dispõe de códigos próprios para situações de inaplicabilidade, e eles são efetivamente utilizados: `CULTURA_ESCARRO` registra 432.565 casos como "Não realizada" e apenas 1.200 nulos; `GESTANTE` registra 471.412 casos como "Não se aplica" — incluindo todos os pacientes do sexo masculino — contra 41.859 nulos.
+O contraste com outras variáveis reforça a conclusão. A ficha do SINAN dispõe de códigos próprios para situações de inaplicabilidade, e eles são efetivamente utilizados: `CULTURA_ESCARRO` registra 432.565 casos como "Não realizada" e apenas 1.200 nulos; `GESTANTE` registra 471.412 casos como "Não se aplica", incluindo todos os pacientes do sexo masculino, contra 41.859 nulos.
 
-Conclui-se que os valores ausentes em `HISTOPATOLOGIA` correspondem a campo não preenchido. A variável foi mantida na base, uma vez que o algoritmo trata valores nulos nativamente, mas sua interpretação em análises futuras deve considerar essa limitação.
+Portanto, os valores ausentes em `HISTOPATOLOGIA` são campo não preenchido. A variável foi mantida na base, uma vez que o algoritmo trata valores nulos nativamente, mas sua interpretação em análises futuras deve considerar essa limitação.
 
-**Dois campos apresentam ausência elevada por falha de registro.** `RECEBE_BENEFICIO_SOCIAL` (40,5%) e `ESCOLARIDADE` (25,2%) são informações que deveriam constar da ficha de notificação e não foram preenchidas. Ambas constituem limitação da fonte e devem ser declaradas como tal. No caso da escolaridade, a perda é particularmente relevante por se tratar de marcador socioeconômico com relação não linear com o desfecho.
+**Dois campos apresentam ausência elevada por falha de registro.** `RECEBE_BENEFICIO_SOCIAL` (40,5%) e `ESCOLARIDADE` (25,2%) são informações que deveriam constar da ficha de notificação e não foram preenchidas. As duas são limitações da fonte. A perda pesa mais na escolaridade, que é um marcador socioeconômico com relação não linear com o desfecho.
 
 **O bloco de vulnerabilidade social apresenta ausência homogênea.** Os sete campos que compõem `QTD_VULNERABILIDADES` situam-se todos entre 4,4% e 6,5% de ausência. A proximidade desses valores indica que a falta de preenchimento não ocorre campo a campo, mas em bloco: quando a unidade de saúde deixa de registrar um desses itens, tende a deixar todos em branco.
 
 Esse comportamento justifica a criação de `VULNERAB_NAO_INFORMADAS`. Dos 671.530 registros, 587.929 (87,6%) têm os sete campos preenchidos e 7.621 (1,1%) não têm nenhum. A taxa de abandono varia de 17,3% no primeiro grupo a 25,3% entre os registros com seis campos em branco, o que confirma o valor preditivo da própria ausência.
 
 **Onze colunas estão praticamente completas.** As variáveis derivadas de identificação temporal, a variável alvo e os campos de notificação obrigatória apresentam ausência inferior a 0,1%, o que indica consistência no registro dos dados essenciais da notificação.
-
----
 
 ---
 
@@ -408,17 +406,15 @@ Esse comportamento justifica a criação de `VULNERAB_NAO_INFORMADAS`. Dos 671.5
 | 2023 | 85.618 | 21,7% | 2,6% |
 | **Total** | **671.530** | **17,7%** | **1,7%** |
 
-Três observações sobre esta distribuição.
-
 **O volume anual é estável e coerente.** A variação entre 67 mil e 85 mil casos por ano acompanha a tendência de notificação de tuberculose no país. A queda observada em 2020 é compatível com a redução de notificações durante a pandemia de covid-19, quando serviços de saúde foram redirecionados e a busca ativa de casos diminuiu.
 
-**A ausência de data de início de tratamento cresce ao longo do período.** O índice mais que dobra entre 2015 (1,1%) e 2023 (2,6%), com aceleração a partir de 2020. Trata-se da única das três datas mantidas na base que apresenta ausências: `DATA_NOTIFICACAO` e `DATA_DIAGNOSTICO` são campos de preenchimento obrigatório no SINAN e não registram valores nulos nem sentinelas.
+**A ausência de data de início de tratamento cresce ao longo do período.** O índice mais que dobra entre 2015 (1,1%) e 2023 (2,6%), com aceleração a partir de 2020. É a única das três datas mantidas na base com ausências: `DATA_NOTIFICACAO` e `DATA_DIAGNOSTICO` são campos de preenchimento obrigatório no SINAN e não registram valores nulos nem sentinelas.
 
-Essa deterioração do registro acompanha o aumento da taxa de abandono, o que sugere relação com a qualidade do acompanhamento nas unidades de saúde — o mesmo fenômeno captado pela variável `VULNERAB_NAO_INFORMADAS`. Há também implicação prática: a variável derivada `DIAS_DIAG_TRAT` depende desse campo e torna-se proporcionalmente mais incompleta nos anos recentes, justamente os utilizados como conjunto de teste.
+Essa deterioração do registro acompanha o aumento da taxa de abandono, o que sugere relação com a qualidade do acompanhamento nas unidades de saúde, o mesmo efeito captado pela variável `VULNERAB_NAO_INFORMADAS`. Há também implicação prática: a variável derivada `DIAS_DIAG_TRAT` depende desse campo e torna-se proporcionalmente mais incompleta nos anos recentes, justamente os utilizados como conjunto de teste.
 
 As datas sentinela do DATASUS concentravam-se em campos de preenchimento posterior, como `DT_ENCERRA`, `DT_MUDANCA` e `DT_NOTI_AT`, todos removidos por vazamento temporal.
 
-**A taxa de abandono apresenta tendência de crescimento consistente.** O aumento de 14,8% em 2015 para 21,7% em 2023 é monotônico a partir de 2016, sem oscilações abruptas que sugeririam artefato de tratamento. Trata-se de tendência epidemiológica real e documentada, com aceleração no período pandêmico. Essa tendência motivou a inclusão da variável `ANO` no conjunto de preditoras e tem implicações para a divisão entre treino e teste, discutidas adiante.
+**A taxa de abandono apresenta tendência de crescimento consistente.** O aumento de 14,8% em 2015 para 21,7% em 2023 é monotônico a partir de 2016, sem oscilações abruptas que sugeririam artefato de tratamento. É uma tendência real, que se acelerou na pandemia. Essa tendência motivou a inclusão da variável `ANO` no conjunto de preditoras e tem implicações para a divisão entre treino e teste, discutidas adiante.
 
 ### Verificações estruturais
 
@@ -431,7 +427,7 @@ Ao final do tratamento, a base foi submetida a verificação automatizada. Nenhu
 | Unidades federativas distintas em `UF_NOTIFICACAO` e `UF_RESIDENCIA` | 27 em ambas |
 | Municípios distintos (notificação / residência) | 5.174 / 5.322 |
 | Variáveis numéricas dentro das faixas definidas | todas |
-| Datas com ano fora do intervalo 2014–2024 | nenhuma |
+| Datas com ano fora do intervalo 2014 a 2024 | nenhuma |
 | Registros masculinos com gestação informada | 0 |
 | `QTD_VULNERABILIDADES` consistente com o recálculo | sim |
 | `VULNERAB_NAO_INFORMADAS` consistente com o recálculo | sim |
@@ -439,7 +435,7 @@ Ao final do tratamento, a base foi submetida a verificação automatizada. Nenhu
 
 ### Validação epidemiológica
 
-Além da consistência interna, a base foi comparada com indicadores conhecidos da epidemiologia da tuberculose no Brasil. A aderência dos valores confirma que o tratamento não introduziu distorção.
+Além da consistência interna, a base foi comparada com indicadores conhecidos da epidemiologia da tuberculose no Brasil. Os valores ficaram próximos das referências, o que indica que o tratamento não distorceu a base.
 
 | Indicador | Base tratada | Referência |
 |---|---|---|
@@ -448,7 +444,7 @@ Além da consistência interna, a base foi comparada com indicadores conhecidos 
 | Coinfecção com HIV | 8,4% | 8% a 10% |
 | Casos novos (primeiro tratamento) | 81,6% | cerca de 80% |
 | Faixa etária de 15 a 59 anos | 84,2% | predominante |
-| Idade mediana | 36 anos | — |
+| Idade mediana | 36 anos | |
 
 ### Capacidade de separação do desfecho
 
@@ -495,13 +491,15 @@ As três datas de controle não entram no modelo. São utilizadas para a divisã
 | Validação | 2022 | 81.009 | 20,4% | Escolha de hiperparâmetros, do número de árvores e das faixas de risco |
 | Teste | 2023 | 85.618 | 21,7% | Avaliação final, usada uma única vez |
 
-Depois das escolhas feitas na validação, o modelo final é retreinado com treino e validação juntos (2015 a 2022, 585.912 casos) e avaliado no teste. O ano a mais importa: com os mesmos parâmetros, treinar até 2022 em vez de 2021 leva a AUC no teste de 0,7833 para 0,7864. A comparação entre esta divisão, a divisão aleatória 70/15/15 e a temporal 70/15/15 está em `docs/reuniao_validacao_modelos.md`.
+Depois das escolhas feitas na validação, o modelo final é retreinado com treino e validação juntos (2015 a 2022, 585.912 casos) e avaliado no teste. O ano a mais importa: com os mesmos parâmetros, treinar até 2022 em vez de 2021 leva a AUC no teste de 0,7833 para 0,7864. A comparação entre esta divisão, a divisão aleatória 70/15/15 e a temporal 70/15/15 está em `docs/reuniao_validacao_modelos.md`, e a avaliação repetida para cada ano de 2016 a 2023, junto com a comparação entre o que o sorteio e a divisão por ano estimam para o ano seguinte, está em `docs/reuniao_divisao_e_ano.md`.
 
 A diferença de 5,1 pontos percentuais entre treino e teste não é artefato da divisão: reflete o crescimento real da taxa de abandono ao longo do período, que sobe de 14,8% em 2015 para 21,7% em 2023.
 
-Temia-se que o modelo **subestimasse** o risco no teste, por ter aprendido com anos de menor abandono. A medição não confirmou: a probabilidade média prevista para 2023 foi de 21,4%, contra 21,7% observados (ver seção *Modelo*).
+A preocupação era que o modelo subestimasse o risco no teste, por ter aprendido com anos de menor abandono. A medição não confirmou: a probabilidade média prevista para 2023 foi de 21,4%, contra 21,7% observados (ver seção *Modelo*).
 
-A variável `ANO` foi incluída para permitir que o modelo aprenda essa tendência. Registra-se, porém, que modelos baseados em árvores não extrapolam para valores não observados no treino: ao receber casos de 2023, o modelo os trata como equivalentes a 2022. Ainda assim, a variável se mostrou útil: retirá-la reduz a AUC de 0,7864 para 0,7841 (configuração de referência, 200 árvores). Casos de anos posteriores ao treino são posicionados no nível mais recente observado, que é o comportamento desejado diante de uma tendência de alta.
+A variável `ANO` foi incluída para que o modelo separe a mudança no nível de abandono ao longo dos anos do efeito das demais variáveis. Ela não projeta a tendência: modelos baseados em árvores não extrapolam para valores não observados no treino, e qualquer caso posterior a 2022 é tratado como de 2022. No modelo salvo, todas as 2.835 regras que usam o `ANO` têm a forma "ANO menor que X", com X entre 2016 e 2022, e o peso do `ANO` na explicação SHAP é o mesmo para qualquer ano de 2022 a 2030. Com o modelo do sistema, os pacientes de 2023 têm probabilidade média prevista de 17,0% quando o `ANO` é trocado para 2015 e de 21,4% com 2022, e o valor fica em 21,4% para qualquer ano de 2023 a 2030. Casos de anos posteriores ao treino são, portanto, posicionados no nível mais recente observado.
+
+A variável se mostrou útil: retirá-la reduz a AUC no teste de 0,7864 para 0,7841 na configuração de referência (200 árvores) e de 0,7886 para 0,7857 no modelo final. No teste ano a ano, treinando com os anos anteriores e medindo no ano seguinte, de 2016 a 2023, ela não piorou a ordenação em nenhum ano e diminuiu o erro no nível de abandono previsto. Esse teste, a comparação entre sorteio e divisão por ano e as referências da literatura estão em `docs/reuniao_divisao_e_ano.md`.
 
 ---
 
@@ -521,7 +519,7 @@ As comparações desta seção foram feitas com a configuração inicial do mode
 | Taxa histórica de abandono do município | 0,7848 |
 | Volume e taxa | 0,7859 |
 
-Usado como categoria, o código piora o modelo: com mais de cinco mil categorias, o algoritmo memoriza municípios raros em vez de aprender padrões. Convertido em duas variáveis numéricas, eleva a AUC em cerca de 0,010 — mais que o dobro da variação observada entre as ablações anteriores.
+Usado como categoria, o código piora o modelo: com mais de cinco mil categorias, o algoritmo memoriza municípios raros em vez de aprender padrões. Convertido em duas variáveis numéricas, eleva a AUC em cerca de 0,010, mais que o dobro da variação observada entre as ablações anteriores.
 
 Para descartar um efeito específico de 2023, o teste foi repetido em outros dois cortes temporais:
 
@@ -540,7 +538,7 @@ O ganho se repete nos três cortes. Chama atenção que o volume de casos, que n
 | `VOL_MUN_RES` | Número de casos do município de residência nos anos de treino |
 | `TX_MUN_RES` | Taxa histórica de abandono do município, suavizada (ver adiante) |
 
-**Por que não são calculadas no tratamento.** A taxa de abandono utiliza o desfecho. Calculada sobre a base inteira, incorporaria os abandonos de 2023 — o conjunto de teste —, e o modelo seria avaliado com informação que já teria visto. Por isso as duas variáveis são calculadas apenas com os anos de treino: para os pacientes de teste, com todo o período de treino; para os de treino, em cinco partições, de modo que cada paciente recebe a taxa calculada sem o seu próprio desfecho.
+**Por que não são calculadas no tratamento.** A taxa de abandono utiliza o desfecho. Calculada sobre a base inteira, incorporaria os abandonos de 2023, que são o conjunto de teste, e o modelo seria avaliado com informação que já teria visto. Por isso as duas variáveis são calculadas apenas com os anos de treino: para os pacientes de teste, com todo o período de treino; para os de treino, em cinco partições, de modo que cada paciente recebe a taxa calculada sem o seu próprio desfecho.
 
 ### Município de notificação e UF
 
@@ -553,7 +551,7 @@ O ganho se repete nos três cortes. Chama atenção que o volume de casos, que n
 
 As variáveis do município de notificação não acrescentam informação, já que 92,9% dos pacientes são notificados no próprio município de residência. Foram retiradas do modelo: o código permanece na base, e o modelo utiliza apenas a UF correspondente.
 
-As UFs foram mantidas nesta etapa. Retirá-las custa 0,0013 de AUC, o que indica que captam diferenças estaduais — provavelmente ligadas à organização dos programas de controle — que a taxa municipal não carrega sozinha. Mais tarde, a UF de notificação saiu por ser redundante com a de residência (ver *Redundância: UF de notificação*). No modelo final, retirar também a UF de residência custa 0,0018, e ela continua.
+As UFs foram mantidas nesta etapa. Retirá-las custa 0,0013 de AUC, o que indica que captam diferenças entre estados, provavelmente ligadas à organização dos programas de controle, que a taxa municipal não carrega sozinha. Mais tarde, a UF de notificação saiu por ser redundante com a de residência (ver *Redundância: UF de notificação*). No modelo final, retirar também a UF de residência custa 0,0018, e ela continua.
 
 ### Municípios com poucos casos
 
@@ -567,7 +565,7 @@ A maioria dos municípios tem poucos casos, mas eles concentram pequena parte do
 
 > TX = (abandonos + 50 × média nacional) ÷ (casos + 50)
 
-Um município com três casos e um abandono recebe cerca de 18%, próximo da média de 17,1% do período de treino. Um município com cinco mil casos mantém praticamente a própria taxa. Municípios sem casos no treino — 46 pacientes de 2023, ou 0,05% — recebem a média nacional.
+Um município com três casos e um abandono recebe cerca de 18%, próximo da média de 17,1% do período de treino. Um município com cinco mil casos mantém praticamente a própria taxa. Municípios sem casos no treino (46 pacientes de 2023, ou 0,05%) recebem a média nacional.
 
 | Suavização | AUC |
 |---|---|
@@ -628,7 +626,7 @@ Três medidas de importância foram calculadas sobre o modelo com as 33 variáve
 
 `ANO` é constante no teste (todos os casos são de 2023): embaralhá-la não altera nada, e a permutação não se aplica.
 
-**O ganho engana.** `USA_DROGAS` responde por 20,9% do ganho, mas é apenas a sexta variável por permutação, provavelmente porque parte de seu sinal também está em `QTD_VULNERABILIDADES`. O inverso ocorre com `IDADE`: 2,1% do ganho e segunda colocada por permutação. `TX_MUN_RES` aparece em terceiro lugar, confirmando o ganho medido na seção anterior.
+**O ganho, sozinho, não é confiável.** `USA_DROGAS` responde por 20,9% do ganho, mas é apenas a sexta variável por permutação, provavelmente porque parte de seu sinal também está em `QTD_VULNERABILIDADES`. O inverso ocorre com `IDADE`: 2,1% do ganho e segunda colocada por permutação. `TX_MUN_RES` aparece em terceiro lugar, confirmando o ganho medido na seção anterior.
 
 ### Variáveis removidas
 
@@ -640,17 +638,17 @@ O critério é duplo: queda por permutação abaixo de 0,0005, limite do ruído 
 | `HISTOPATOLOGIA` | 0,0001 | 83,6% nulo |
 | `VULNERAB_NAO_INFORMADAS` | 0,0001 | O algoritmo já enxerga a ausência em cada campo |
 | `RECEBE_BENEFICIO_SOCIAL` | 0,0002 | 40,5% nulo |
-| `TEM_DIABETES` | 0,0003 | — |
+| `TEM_DIABETES` | 0,0003 | |
 | `GESTANTE` | 0,0004 | 70,2% "Não se aplica" |
-| `PROFISSIONAL_SAUDE` | 0,0004 | — |
+| `PROFISSIONAL_SAUDE` | 0,0004 | |
 
 Retirar as sete juntas e retreinar leva a AUC de 0,7870 para 0,7868, diferença dentro do ruído.
 
-O benefício não é de desempenho, mas de produto: cada variável do modelo corresponde a um campo que o profissional de saúde preenche. A remoção elimina **cinco campos** do formulário — `IMIGRANTE` sai do modelo, mas continua sendo perguntada por integrar a contagem de vulnerabilidades, e `VULNERAB_NAO_INFORMADAS` é calculada, não preenchida.
+O ganho está no formulário, não no desempenho: cada variável do modelo corresponde a um campo que o profissional de saúde preenche. A remoção tira **cinco campos** do formulário. `IMIGRANTE` sai do modelo, mas continua sendo perguntada por integrar a contagem de vulnerabilidades, e `VULNERAB_NAO_INFORMADAS` é calculada, não preenchida.
 
 ### Redundância: UF de notificação
 
-A matriz de associação entre as variáveis do modelo (`resultados/matriz_correlacao.png`, gerada por `matriz_correlacao.py`) mostrou que `UF_NOTIFICACAO` e `UF_RESIDENCIA` são praticamente a mesma variável: associação de 0,99, porque 92,9% dos pacientes são notificados no município onde moram. Como a maioria das variáveis é categórica, a matriz usa a medida adequada a cada par — Spearman entre numéricas, V de Cramér entre categóricas e razão de correlação (eta) entre uma de cada tipo —, todas de 0 a 1.
+A matriz de associação entre as variáveis do modelo (`resultados/matriz_correlacao.png`, gerada por `matriz_correlacao.py`) mostrou que `UF_NOTIFICACAO` e `UF_RESIDENCIA` são praticamente a mesma variável: associação de 0,99, porque 92,9% dos pacientes são notificados no município onde moram. Como a maioria das variáveis é categórica, a matriz usa a medida adequada a cada par: Spearman entre numéricas, V de Cramér entre categóricas e razão de correlação (eta) entre uma de cada tipo, todas de 0 a 1.
 
 A permutação não serve para decidir esse caso: embaralhar uma das duas desfaz o que o modelo aprendeu com o par, e `UF_NOTIFICACAO` aparece com queda de 0,0034. A decisão foi tomada por retreino sem ela, repetido em três cortes temporais:
 
@@ -669,7 +667,7 @@ Medições com as 25 variáveis do modelo, na configuração de referência (200
 | Variável | Resultado |
 |---|---|
 | `TEM_DOENCA_MENTAL`, `TABAGISTA`, `MES_NOTIFICACAO`, `TESTE_MOLECULAR`, `BACILOSCOPIA_ESCARRO` | Isoladamente próximas do ruído (0,0005 a 0,0007), mas retirá-las juntas reduz a AUC de 0,7864 para 0,7857: dividem sinal entre si |
-| `ANO` | A permutação não se aplica, pois a variável é constante no teste. Retirá-la reduz a AUC de 0,7864 para 0,7841 |
+| `ANO` | A permutação não se aplica, pois a variável é constante no teste. Retirá-la reduz a AUC de 0,7864 para 0,7841 (no modelo final, de 0,7886 para 0,7857). Teste ano a ano em `docs/reuniao_divisao_e_ano.md` |
 | `RACA_COR` | Retirá-la reduz a AUC de 0,7864 para 0,7862. Decisão ética pendente (ver *Questões em aberto*) |
 
 ---
@@ -699,7 +697,7 @@ A configuração inicial compensava o desbalanceamento entre as classes com pond
 | Com ponderação | 0,7859 | 47,2% | 0,2086 |
 | Sem ponderação | 0,7873 | 21,4% | 0,1348 |
 
-Com abandono real de 21,7% em 2023, a versão ponderada atribuiria aos pacientes, em média, mais que o dobro do risco real. Como o sistema apresenta a probabilidade ao profissional de saúde, a calibração é requisito, não detalhe. A ponderação foi retirada.
+Com abandono real de 21,7% em 2023, a versão ponderada atribuiria aos pacientes, em média, mais que o dobro do risco real. Como o sistema mostra a probabilidade ao profissional de saúde, ela precisa estar calibrada. A ponderação foi retirada.
 
 ### Hiperparâmetros e número de árvores
 
@@ -758,11 +756,13 @@ O teste revelou um problema: uma paciente com apenas idade e sexo informados rec
 
 A regra adotada deriva dos próprios dados: o treinamento registra a proporção de ausência de cada variável, e **campos vazios em menos de 1% do histórico passam a ser obrigatórios**. São nove: data de notificação, município de residência, idade, sexo, tipo de entrada, forma clínica, baciloscopia, cultura de escarro e sorologia para HIV. Todos são conhecidos no momento da notificação, e os exames têm categoria explícita para quando não foram realizados.
 
-Nos outros catorze campos, o vazio equivale a "ignorado" — o mesmo significado do código 9 convertido em nulo no tratamento —, e a ausência é informação legítima: no histórico, fichas com uso de drogas em branco têm 21,3% de abandono, contra 17,5% nas preenchidas. Quando há campos em branco, o sistema devolve a estimativa acompanhada de aviso.
+Nos outros catorze campos, o vazio equivale a "ignorado", o mesmo significado do código 9 convertido em nulo no tratamento, e a ausência é informação legítima: no histórico, fichas com uso de drogas em branco têm 21,3% de abandono, contra 17,5% nas preenchidas. Quando há campos em branco, o sistema devolve a estimativa acompanhada de aviso.
 
 ### Anos posteriores ao treino
 
-Casos notificados após 2022 são posicionados pelo modelo no nível de 2022, o mais recente observado. Com a taxa de abandono em alta, isso tende a subestimar levemente o risco nos anos seguintes — efeito pequeno em 2023 (21,4% previsto contra 21,7% observado), mas que cresce com a distância. O retreino periódico está previsto na manutenção do modelo.
+Casos notificados após 2022 são posicionados pelo modelo no nível de 2022, o mais recente observado. Com a taxa de abandono em alta, isso tende a subestimar levemente o risco nos anos seguintes. O efeito foi pequeno em 2023 (21,4% previsto contra 21,7% observado), mas cresce com a distância. Se o abandono parar de subir ou cair, o efeito se inverte e o modelo passa a superestimar.
+
+Por isso o nível será acompanhado: a cada ano fechado no SINAN, a probabilidade média prevista para os pacientes daquele ano é comparada com o abandono real. Diferença acima de 1 ponto percentual, o mesmo limite usado para as faixas de risco nos requisitos, leva ao retreino com o ano novo e ao recálculo das faixas. No teste ano a ano, com retreino anual, o modelo ficou dentro desse limite em 7 dos 8 anos; a exceção foi 2020, primeiro ano da pandemia.
 
 ---
 
@@ -774,11 +774,11 @@ Mantida na base e, até a decisão do grupo, também no modelo e no formulário.
 
 **Argumento para manter:** a variável captura desigualdade real de acesso ao sistema de saúde. Excluí-la pode ocultar a disparidade em vez de corrigi-la, e impediria a auditoria.
 
-**Argumento para remover:** o sistema direciona um recurso público escasso, e utilizar raça como critério de priorização exige justificativa robusta perante a banca.
+**Argumento para remover:** o sistema direciona um recurso público escasso, e utilizar raça como critério de priorização precisa de uma justificativa forte para a banca.
 
 ### Hipótese testada e não confirmada: distância até a unidade de saúde
 
-A literatura aponta distância e custo de transporte como barreiras de adesão. Testou-se o único proxy disponível nos microdados — a divergência entre município de notificação e de residência, que indica deslocamento para tratamento.
+A literatura aponta distância e custo de transporte como barreiras de adesão. Foi testado o único indicador disponível nos microdados: a diferença entre o município de notificação e o de residência, que indica deslocamento para o tratamento.
 
 | Situação | Casos | Abandono |
 |---|---|---|
@@ -796,4 +796,4 @@ O efeito observado foi **inverso ao esperado**: pacientes que se deslocam abando
 
 **Ajuste de hiperparâmetros.** Feito por grid search e random search na validação de 2022 (ver seção *Modelo*). A cada retreino anual, a busca pode ser repetida com `pipeline/comparar_modelos.py`.
 
-**Comparação com a literatura.** Estudo nacional com dados do SINAN e objetivo semelhante relatou AUC entre 0,71 e 0,72 [inserir referência]. O modelo deste projeto atinge 0,7886 no teste temporal, mas a comparação direta exige atenção às diferenças de período e de desenho de validação.
+**Comparação com a literatura.** Rodrigues et al. (2024), com dados do SINAN de 2015 a 2022 e objetivo semelhante, relataram AUC entre 0,71 e 0,72 (BMC Public Health, 24:1385, doi:10.1186/s12889-024-18815-0). O modelo deste projeto atinge 0,7886 no teste de 2023, mas a comparação direta exige cuidado: aquele estudo dividiu os pacientes entre treino e teste sem separar por ano, balanceou as classes e excluiu crianças, populações vulneráveis e casos de tuberculose resistente, enquanto aqui o teste é um ano inteiro posterior ao treino e as populações vulneráveis estão entre os preditores mais fortes.

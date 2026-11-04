@@ -26,7 +26,7 @@ Avaliação com divisão temporal tripla. Os hiperparâmetros e as faixas de ris
 
 As probabilidades são calibradas: em nenhuma faixa de risco a diferença entre o previsto e o observado passa de 0,7 ponto percentual.
 
-A comparação com regressão logística, árvore de decisão, random forest e SVM, a escolha dos hiperparâmetros e a análise de overfitting estão em [`docs/reuniao_validacao_modelos.md`](docs/reuniao_validacao_modelos.md).
+A comparação com regressão logística, árvore de decisão, random forest e SVM, a escolha dos hiperparâmetros e a análise de overfitting estão em [`docs/reuniao_validacao_modelos.md`](docs/reuniao_validacao_modelos.md). A avaliação repetida para cada ano de 2016 a 2023, a comparação entre sortear os pacientes e dividir por ano e o papel da variável `ANO` estão em [`docs/reuniao_divisao_e_ano.md`](docs/reuniao_divisao_e_ano.md).
 
 ---
 
@@ -43,7 +43,8 @@ A comparação com regressão logística, árvore de decisão, random forest e S
 │   ├── importancia_variaveis.py          análise de importância (fora da linha principal)
 │   ├── matriz_correlacao.py              matriz de associação (fora da linha principal)
 │   ├── comparar_modelos.py               validação e comparação de modelos (fora da linha principal)
-│   └── figuras_comparacao.py             figuras da comparação, sem retreinar
+│   ├── figuras_comparacao.py             figuras da comparação, sem retreinar
+│   └── avaliar_divisao_e_ano.py          sorteio x divisão por ano e efeito do ANO (fora da linha principal)
 ├── api/                                  uso do modelo treinado
 │   ├── prever.py                         predição por linha de comando ou como biblioteca
 │   └── api.py                            API REST (FastAPI)
@@ -63,12 +64,14 @@ A comparação com regressão logística, árvore de decisão, random forest e S
 │   ├── importancia_variaveis.png
 │   ├── matriz_correlacao.csv
 │   ├── matriz_correlacao.png
-│   └── comparacao_modelos/               tabelas, figuras e resultados.json da comparação
+│   ├── comparacao_modelos/               tabelas, figuras e resultados.json da comparação
+│   └── divisao_e_ano/                    tabelas, figuras e resultados.json da avaliação ano a ano
 ├── exemplos/
 │   └── paciente_exemplo.json             exemplo de entrada para prever.py e a API
 ├── docs/
 │   ├── tratamento_e_variaveis.md         documentação técnica completa
 │   ├── reuniao_validacao_modelos.*       validação e comparação de modelos (.md e .pdf)
+│   ├── reuniao_divisao_e_ano.*           sorteio x divisão por ano e a variável ANO (.md e .pdf)
 │   ├── Documentacao_PI_VI_Tuberculose.*  documento de projeto (.docx e .pdf)
 │   ├── proposta_tuberculose.*            proposta de tema (.docx e .pdf)
 │   └── referencias/                      slides da disciplina e documentação de exemplo (G10)
@@ -115,6 +118,8 @@ O ano de 2016 não é servido pelo FTP do DATASUS através da biblioteca e preci
 `base_modelo.py` não é executado diretamente: é importado pelos passos 3 e 4. As análises são opcionais e gravam em `resultados/` as tabelas e os gráficos usados na documentação, nada de que o sistema dependa: `importancia_variaveis.py` roda depois do passo 2, sobre todas as variáveis candidatas, e `matriz_correlacao.py` roda depois do passo 3, sobre as variáveis do modelo.
 
 `comparar_modelos.py` também roda depois do passo 3. Ele compara divisões de dados, pré-processamentos e oito modelos (XGBoost, regressão logística, árvore de decisão, random forest e três formas de SVM), com divisão tripla: treino 2015–2021, validação 2022 e teste 2023. Leva cerca de uma hora e chega a usar 16 GB de memória; com `RAPIDO=1`, roda em poucos minutos com buscas reduzidas, para testar o código. `figuras_comparacao.py` redesenha as figuras a partir dos resultados salvos. Os resultados estão em [`docs/reuniao_validacao_modelos.md`](docs/reuniao_validacao_modelos.md).
+
+`avaliar_divisao_e_ano.py` roda depois do passo 4, porque usa o modelo salvo. Ele mostra o que o modelo prevê quando só o `ANO` muda, repete o treino e o teste para cada ano de 2016 a 2023, com e sem `ANO`, compara o que o sorteio e a divisão por ano estimam para o ano seguinte e refaz a busca de hiperparâmetros com os pacientes sorteados. Leva cerca de meia hora; `RAPIDO=1` também vale aqui. Os resultados estão em [`docs/reuniao_divisao_e_ano.md`](docs/reuniao_divisao_e_ano.md).
 
 Refaça a partir do passo alterado sempre que mexer no tratamento ou na lista de variáveis. As tabelas de município e a lista de categorias são geradas no treino e gravadas no `metadados.json`, então retreinar sem refazer o tratamento não resolve mudança de coluna.
 
@@ -201,7 +206,7 @@ O detalhamento de cada decisão, com as medições que a sustentam, está em [`d
 
 **O sistema não diagnostica e não prescreve.** Ele estima risco de abandono e ordena pacientes. A decisão continua com a equipe de saúde.
 
-**O modelo aprende com o passado.** Casos notificados depois de 2022 são posicionados no nível mais recente que o modelo observou. Com a taxa de abandono em alta, isso tende a subestimar levemente o risco, e o efeito cresce com o tempo. O retreino periódico é parte da manutenção prevista.
+**O modelo aprende com o passado.** Casos notificados depois de 2022 são posicionados no nível mais recente que o modelo observou: ele não projeta a tendência, e a previsão é a mesma para qualquer ano depois de 2022. Com a taxa de abandono em alta, isso tende a subestimar levemente o risco, e o efeito cresce com o tempo; se o abandono cair, passa a superestimar. Por isso, a cada ano fechado no SINAN, a probabilidade média prevista será comparada com o abandono real, e uma diferença acima de 1 ponto percentual leva ao retreino com o ano novo. O teste ano a ano está em [`docs/reuniao_divisao_e_ano.md`](docs/reuniao_divisao_e_ano.md).
 
 **Dados incompletos elevam a estimativa.** No histórico, fichas mal preenchidas estão associadas a mais abandono, e o modelo aprendeu isso. Quando há campos em branco, a resposta vem acompanhada de aviso.
 
