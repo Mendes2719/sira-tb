@@ -25,7 +25,7 @@ O `iniciar` instala as bibliotecas do Python e do front, gera as telas, prepara 
 
 Na primeira vez em cada computador ele pergunta qual banco usar:
 
-- **Supabase do grupo**, o banco compartilhado: cole o endereço do *Session pooler* (painel do Supabase, botão **Connect**) e digite a senha do banco. Se o banco já tiver sido configurado por outro computador, ele pede também a chave do paciente desse computador.
+- **Supabase do grupo**, o banco compartilhado: digite a senha do banco. O endereço já está no projeto. Se o banco já tiver sido configurado por outro computador, ele pede também a chave do paciente desse computador.
 - **Banco local**, só no seu computador, com casos fictícios. Não precisa de senha nem de internet.
 
 A resposta fica em `api/.env`, que tem a senha do banco e por isso **nunca vai para o Git**. O jeito mais fácil de um colega usar o mesmo Supabase é você mandar o seu `api/.env` para ele por mensagem privada: com o arquivo em `api/.env`, o `iniciar` não pergunta nada. Para trocar de banco, apague o `api/.env` e rode de novo.
@@ -249,7 +249,7 @@ Para só usar o sistema, basta o `iniciar` (ver [Rodar o sistema](#rodar-o-siste
 
 ### Banco de dados (Supabase)
 
-O banco é o PostgreSQL do Supabase. O `iniciar` cria o `api/.env` na primeira vez; para escrever à mão, o modelo é `api/.env.exemplo`. O `DATABASE_URL` é o endereço do **Session pooler**, com a senha no lugar de `[YOUR-PASSWORD]`; a conexão direta só funciona em rede com IPv6.
+O banco é o PostgreSQL do Supabase. O `iniciar` cria o `api/.env` na primeira vez; para escrever à mão, o modelo é `api/.env.exemplo`. O `DATABASE_URL` é o endereço do **Session pooler** (`aws-0-us-east-2.pooler.supabase.com`), que o `iniciar` monta sozinho a partir da senha. A conexão direta (`db.kbywisojtivinvjaaorn.supabase.co`) não serve para o grupo: ela só tem endereço IPv6, e numa rede só com IPv4 a API não conecta.
 
 As tabelas são criadas sozinhas na primeira vez que a API sobe, já com RLS ligado: sem isso, a API REST automática do Supabase deixaria os casos legíveis com a chave pública do projeto.
 

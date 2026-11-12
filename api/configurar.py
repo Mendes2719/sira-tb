@@ -4,8 +4,8 @@ sistema sobe; da para rodar sozinho tambem:  python api/configurar.py
 
 O que faz:
   1. Se nao existe api/.env, pergunta qual banco usar e cria o arquivo.
-       Supabase do grupo: pede o endereco do "Session pooler" e a senha,
-       e testa a conexao antes de gravar qualquer coisa.
+       Supabase do grupo: pede so a senha do banco (o endereco ja esta
+       aqui, em SUPABASE_DO_GRUPO) e testa a conexao antes de gravar.
        Banco local: um SQLite em api/sira.db, so neste computador.
   2. Cria as tabelas que faltarem e confere a chave do paciente.
   3. Se o banco nao tem nenhum usuario, cria o de demonstracao
@@ -37,6 +37,23 @@ from paciente import impressao_da_chave
 PASTA = Path(__file__).resolve().parent
 ENV = PASTA / ".env"
 SQLITE = PASTA / "sira.db"
+
+# O Supabase do grupo, pelo "Session pooler". Nao ha segredo aqui: a senha
+# entra na hora, no lugar de {senha}.
+#
+# Por que o pooler, e nao a conexao direta (db.kbywisojtivinvjaaorn.supabase.co):
+# medido em 12/11, a conexao direta deste projeto so tem endereco IPv6 (o DNS
+# nao devolve nenhum IPv4), e muita rede de casa e de faculdade so tem IPv4.
+# Nela, a API simplesmente nao conecta. O pooler tem IPv4 e funciona em
+# qualquer rede. O host certo (aws-0, na regiao us-east-2) foi achado
+# testando: os outros respondem "tenant/user not found".
+#
+# E por que montar o endereco aqui, em vez de pedir para colar: na primeira
+# configuracao, achar o endereco certo no painel do Supabase levou tres
+# tentativas (um pedaco do endereco, o endereco da API REST e, por fim, a
+# conexao direta). A senha e a unica coisa que so a pessoa sabe.
+SUPABASE_DO_GRUPO = ("postgresql://postgres.kbywisojtivinvjaaorn:{senha}"
+                     "@aws-0-us-east-2.pooler.supabase.com:5432/postgres")
 
 
 def driver(url: str) -> str:
@@ -83,24 +100,25 @@ def ler_banco(url: str):
 
 def perguntar_supabase() -> str:
     print()
-    print("No painel do Supabase: botão Connect > Session pooler > copie o endereço (URI).")
-    print("Ele começa com postgresql://postgres.")
+    print("Digite a senha do banco do Supabase do grupo (ela não aparece enquanto digita).")
+    print("Para usar outro projeto do Supabase, cole o endereço dele no lugar da senha.")
     while True:
-        url = input("Endereço: ").strip().strip('"').strip("'")
-        if not url:
+        resposta = getpass.getpass("Senha: ").strip()
+        if not resposta:
             return ""
-        if not url.startswith(("postgresql://", "postgres://")) or "@" not in url:
-            print("  Isto não parece o endereço do Supabase. Tente de novo, ou Enter vazio para voltar.")
-            continue
-        if "[YOUR-PASSWORD]" in url:
+        if resposta.startswith(("postgresql://", "postgres://")):
+            url = resposta.strip('"').strip("'")
+            if "[YOUR-PASSWORD]" in url:
+                senha = getpass.getpass("Senha desse banco: ")
+                url = url.replace("[YOUR-PASSWORD]", quote(senha, safe=""))
+        else:
             # quote: senha com @ # / % quebraria o endereco; assim ela vai como texto
-            senha = getpass.getpass("Senha do banco (não aparece enquanto digita): ")
-            url = url.replace("[YOUR-PASSWORD]", quote(senha, safe=""))
+            url = SUPABASE_DO_GRUPO.format(senha=quote(resposta, safe=""))
         print("  Testando a conexão...")
         try:
             ler_banco(url)
         except Exception as erro:
-            print(f"  Não conectou. {explicar(erro)}")
+            print(f"  Não conectou. {explicar(erro)} Tente de novo, ou Enter vazio para voltar.")
             continue
         print("  Conectou.")
         return url
@@ -114,7 +132,7 @@ def escolher_banco() -> str:
     print()
     print("Primeira vez neste computador. Qual banco o SIRA-TB vai usar?")
     print()
-    print("  1  Supabase do grupo   o banco compartilhado (precisa da senha do banco)")
+    print("  1  Supabase do grupo   o banco compartilhado (pede a senha do banco)")
     print("  2  Banco local         só neste computador, com casos fictícios")
     print()
     print("Se alguém do grupo te mandou o arquivo .env, feche esta janela, coloque o")
