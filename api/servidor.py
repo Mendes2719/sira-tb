@@ -15,6 +15,8 @@ Rodar (a partir da raiz do projeto, depois de gerar o web/dist):
     python -m uvicorn servidor:app --app-dir api --port 8000
 """
 
+import asyncio
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -44,7 +46,34 @@ class Telas(StaticFiles):
             return await super().get_response("index.html", scope)
 
 
+@asynccontextmanager
+async def ciclo(_app):
+    """Cala um erro que o Python do Windows imprime sem ter havido erro.
+
+    Medido em 12/11, no teste de clonar e rodar: depois de entrar pelo
+    navegador, o terminal mostrou um traceback de ConnectionResetError
+    (WinError 10054) em _ProactorBasePipeTransport._call_connection_lost.
+    E um defeito conhecido do laco de eventos padrao do Windows (o
+    Proactor, que o uvicorn usa quando roda sem --reload): quando o
+    navegador fecha uma conexao que ja terminou, o Python tenta fecha-la
+    de novo e registra a falha. A resposta ja tinha ido inteira. Na tela de
+    quem so quer usar o sistema, porem, um traceback parece pane.
+
+    Aqui so esse caso e ignorado; qualquer outro erro continua aparecendo.
+    Trocar de laco foi recusado: o uvicorn escolhe o Proactor sozinho no
+    Windows e nao tem opcao para o outro sem codigo a mais que isto.
+    """
+    laco = asyncio.get_running_loop()
+
+    def tratar(laco, contexto):
+        if not isinstance(contexto.get("exception"), ConnectionResetError):
+            laco.default_exception_handler(contexto)
+
+    laco.set_exception_handler(tratar)
+    yield
+
+
 # A documentacao interativa fica na API (/api/docs); aqui nao ha o que documentar
-app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=ciclo)
 app.mount("/api", api)
 app.mount("/", Telas(directory=DIST, html=True), name="telas")

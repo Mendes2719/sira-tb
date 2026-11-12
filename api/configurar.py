@@ -205,9 +205,13 @@ def preparar_banco():
 
 
 if __name__ == "__main__":
+    # Cada linha sai na hora. Sem isto, com a saida indo para um arquivo, as
+    # mensagens daqui ficavam presas e saiam depois das do popular_demo.py.
+    sys.stdout.reconfigure(line_buffering=True)
     try:
         if not ENV.exists():
             criar_env()
         preparar_banco()
     except (KeyboardInterrupt, EOFError):
-        sys.exit("\nCancelado. Nada foi gravado no api/.env.")
+        # depois de gravado o api/.env (durante a criacao dos casos, por exemplo) ele fica
+        sys.exit("\nCancelado." if ENV.exists() else "\nCancelado. Nada foi gravado no api/.env.")
