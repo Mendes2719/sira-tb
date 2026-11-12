@@ -6,8 +6,19 @@ dados/**/*.dbf
 # saida do modo de teste rapido (RAPIDO=1) dos scripts de avaliacao
 resultados/*/teste_rapido/
 
+# banco local da aplicacao (SQLite); cada maquina cria o seu
+api/*.db
+
+# senha do banco (Supabase) e chave dos tokens; o modelo e api/.env.exemplo
+api/.env
+
+# aplicacao web: dependencias e versao de producao
+web/node_modules/
+web/dist/
+
 # Python
 __pycache__/
+.pytest_cache/
 *.py[cod]
 .venv/
 venv/
@@ -18,3 +29,6 @@ venv/
 Thumbs.db
 .DS_Store
 ~$*
+
+# TypeScript: cache do "tsc -b", refeito a cada build
+*.tsbuildinfo
