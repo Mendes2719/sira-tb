@@ -121,7 +121,14 @@ def escolher_banco() -> str:
     print("arquivo em api/.env e rode o iniciar de novo: assim nada é perguntado.")
     print()
     while True:
-        escolha = input("Escolha 1 ou 2 [1]: ").strip() or "1"
+        try:
+            escolha = input("Escolha 1 ou 2 [1]: ").strip() or "1"
+        except EOFError:
+            # O isatty acima nao basta no Windows: medido em 12/11, a entrada
+            # vinda do NUL (o "< /dev/null" do Git Bash) diz que e terminal,
+            # e o input recebe fim de arquivo. Sem resposta, vale o local.
+            print("\nSem resposta do terminal: usando o banco local (api/sira.db).")
+            return ""
         if escolha == "2":
             return ""
         if escolha == "1":
@@ -202,5 +209,5 @@ if __name__ == "__main__":
         if not ENV.exists():
             criar_env()
         preparar_banco()
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, EOFError):
         sys.exit("\nCancelado. Nada foi gravado no api/.env.")
