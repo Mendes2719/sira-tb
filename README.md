@@ -10,6 +10,28 @@ Projeto Integrador VI — Sistemas de Informação, PUC-Campinas, 2026.
 
 ---
 
+## Rodar o sistema
+
+Precisa ter instalado o **Python 3.11 ou mais novo** ([python.org](https://www.python.org/downloads/); no Windows, marque *Add python.exe to PATH*) e o **Node.js 20.19 ou mais novo** ([nodejs.org](https://nodejs.org/), versão LTS). O resto o projeto instala sozinho.
+
+```bash
+git clone -b aplicacao-web https://github.com/Mendes2719/sira-tb.git
+cd sira-tb
+```
+
+Depois, **Windows:** dois cliques em `iniciar.bat`. **Mac e Linux:** `./iniciar.sh`.
+
+O `iniciar` instala as bibliotecas do Python e do front, gera as telas, prepara o banco e sobe o sistema. No fim mostra o link (`http://localhost:8000`) e abre o navegador. Entre com `demo@sira.tb` e a senha `sira2026`. Para parar, `Ctrl+C`. A primeira vez leva alguns minutos; as seguintes, segundos.
+
+Na primeira vez em cada computador ele pergunta qual banco usar:
+
+- **Supabase do grupo**, o banco compartilhado: cole o endereço do *Session pooler* (painel do Supabase, botão **Connect**) e digite a senha do banco. Se o banco já tiver sido configurado por outro computador, ele pede também a chave do paciente desse computador.
+- **Banco local**, só no seu computador, com casos fictícios. Não precisa de senha nem de internet.
+
+A resposta fica em `api/.env`, que tem a senha do banco e por isso **nunca vai para o Git**. O jeito mais fácil de um colega usar o mesmo Supabase é você mandar o seu `api/.env` para ele por mensagem privada: com o arquivo em `api/.env`, o `iniciar` não pergunta nada. Para trocar de banco, apague o `api/.env` e rode de novo.
+
+---
+
 ## Resultados
 
 Avaliação com divisão temporal tripla. Os hiperparâmetros e as faixas de risco foram escolhidos com treino de 2015 a 2021 e validação em 2022; o modelo final foi treinado com 2015 a 2022 e testado em 2023 (85.618 pacientes nunca vistos pelo modelo).
@@ -34,6 +56,7 @@ A comparação com regressão logística, árvore de decisão, random forest e S
 
 ```
 .
+├── iniciar.bat / iniciar.sh / iniciar.py  sobe o sistema com um comando (ver Rodar o sistema)
 ├── pipeline/                             preparação dos dados e treino (roda uma vez)
 │   ├── baixar_tuberculose.py             1. baixa os microdados do SINAN
 │   ├── tratar_tuberculose.py             2. limpeza e padronização
@@ -45,9 +68,28 @@ A comparação com regressão logística, árvore de decisão, random forest e S
 │   ├── comparar_modelos.py               validação e comparação de modelos (fora da linha principal)
 │   ├── figuras_comparacao.py             figuras da comparação, sem retreinar
 │   └── avaliar_divisao_e_ano.py          sorteio x divisão por ano e efeito do ANO (fora da linha principal)
-├── api/                                  uso do modelo treinado
+├── api/                                  uso do modelo treinado e backend da aplicação web
+│   ├── api.py                            API REST (FastAPI): todas as rotas
+│   ├── servidor.py                       telas e API num endereço só (o que o iniciar sobe)
+│   ├── configurar.py                     cria o api/.env e prepara o banco (chamado pelo iniciar)
 │   ├── prever.py                         predição por linha de comando ou como biblioteca
-│   └── api.py                            API REST (FastAPI)
+│   ├── banco.py                          banco de dados: conexão e tabelas (usuários e casos)
+│   ├── autenticacao.py                   senha (bcrypt) e sessão (token JWT)
+│   ├── municipios.py                     busca de município pelo nome
+│   ├── paciente.py                       código do paciente: nome + nascimento -> HMAC, sem gravar o nome
+│   ├── municipios.json                   código IBGE, nome e UF dos 5.571 municípios
+│   ├── baixar_municipios.py              gera o municipios.json a partir da API do IBGE
+│   ├── criar_usuario.py                  cadastra um usuário do sistema
+│   ├── popular_demo.py                   usuário e casos fictícios para demonstração
+│   └── .env.exemplo                      o que vai no api/.env (endereço do Supabase e as chaves)
+├── web/                                  aplicação web (React + TypeScript + Vite)
+│   └── src/
+│       ├── paginas/                      Login, Fila, NovoCaso, Caso, Modelo
+│       ├── componentes/                  medidor de risco, fatores, busca de município...
+│       ├── estilos/                      tokens.css (paleta e medidas), base.css, paginas.css
+│       ├── api.ts                        chamadas à API e tipos das respostas
+│       └── auth.tsx                      estado de login
+├── testes/                               testes da API (pytest)
 ├── modelo/                               gerado pelo treino; é tudo que a API precisa
 │   ├── modelo.json                       árvores do XGBoost
 │   └── metadados.json                    categorias, tabelas de município, faixas, métricas
@@ -72,6 +114,7 @@ A comparação com regressão logística, árvore de decisão, random forest e S
 │   ├── tratamento_e_variaveis.md         documentação técnica completa
 │   ├── reuniao_validacao_modelos.*       validação e comparação de modelos (.md e .pdf)
 │   ├── reuniao_divisao_e_ano.*           sorteio x divisão por ano e a variável ANO (.md e .pdf)
+│   ├── aplicacao_web.md                  guia da aplicação web e do backend, para estudo
 │   ├── Documentacao_PI_VI_Tuberculose.*  documento de projeto (.docx e .pdf)
 │   ├── proposta_tuberculose.*            proposta de tema (.docx e .pdf)
 │   └── referencias/                      slides da disciplina e documentação de exemplo (G10)
@@ -157,14 +200,22 @@ python -m uvicorn api:app --app-dir api --reload
 
 O `--app-dir api` é necessário: sem ele, rodando da raiz, o uvicorn encontra a pasta `api/` em vez do arquivo `api.py` e falha com `Attribute "app" not found in module "api"`. Usar `python -m uvicorn` em vez de `uvicorn` evita depender de o comando estar no PATH.
 
-Documentação interativa em `http://localhost:8000/docs`.
+Documentação interativa em `http://localhost:8000/docs`. As rotas com login pedem um token: clique em **Authorize** e entre com e-mail e senha.
 
-| Método | Rota | Função |
-|---|---|---|
-| GET | `/saude` | Status e métricas do modelo carregado |
-| GET | `/campos` | Campos do formulário, valores aceitos e quais são obrigatórios |
-| POST | `/prever` | Risco de um paciente |
-| POST | `/priorizar` | Lista de pacientes ordenada do maior para o menor risco |
+| Método | Rota | Função | Acesso |
+|---|---|---|---|
+| GET | `/saude` | Status, métricas e faixas do modelo carregado | público |
+| GET | `/campos` | Campos do formulário, valores aceitos e quais são obrigatórios | público |
+| POST | `/prever` | Risco de um paciente, sem gravar | login |
+| POST | `/priorizar` | Lista de pacientes ordenada do maior para o menor risco | login |
+| POST | `/auth/login` | E-mail e senha, devolve o token | público |
+| POST | `/auth/logout` | Encerra a sessão: o token deixa de valer | login |
+| GET | `/auth/eu` | Usuário logado | login |
+| GET | `/municipios?busca=` | Busca de município pelo nome | login |
+| POST | `/casos` | Cadastra um caso: calcula o risco, grava e devolve o resultado | login |
+| GET | `/casos` | Lista priorizada; filtros `faixa`, `inicio`, `fim`, `municipio` | login |
+| GET | `/casos/{id}` | Detalhe de um caso, com a explicação gravada no cadastro e os outros casos do mesmo paciente | login |
+| POST | `/casos/busca-paciente` | Casos de um paciente, pelo nome completo e data de nascimento | login |
 
 O `/campos` existe para o front não precisar duplicar nada: ele devolve o formulário inteiro, incluindo as opções de cada campo. Se o modelo for retreinado com categorias diferentes, a API acompanha sozinha.
 
@@ -184,7 +235,63 @@ Resposta de `/prever`:
 }
 ```
 
-O CORS está liberado para desenvolvimento e precisa ser restringido antes de qualquer publicação.
+A API só aceita chamadas do navegador vindas do endereço do front (`SIRA_ORIGENS` no `api/.env`, por padrão `http://localhost:5173`).
+
+---
+
+## Aplicação web
+
+Login, cadastro de caso com o resultado na hora, fila priorizada com filtros e gráficos, detalhe de cada caso e uma página sobre o modelo (RF09 a RF14).
+
+**Código do paciente.** O cadastro pede o nome completo e a data de nascimento, mas não grava nenhum dos dois: eles viram um código (HMAC-SHA256 com uma chave só do servidor, em `api/paciente.py`) que reconhece a mesma pessoa numa nova notificação. Assim o sistema avisa quando o paciente já tem caso anterior (sinal de reingresso ou recidiva) e permite buscar os casos de um paciente pelo nome, sem que o banco tenha nome de ninguém. O guia completo, com o caminho de uma requisição e as decisões do backend, está em [`docs/aplicacao_web.md`](docs/aplicacao_web.md).
+
+Para só usar o sistema, basta o `iniciar` (ver [Rodar o sistema](#rodar-o-sistema)). O que vem abaixo é para quem vai mexer no código.
+
+### Banco de dados (Supabase)
+
+O banco é o PostgreSQL do Supabase. O `iniciar` cria o `api/.env` na primeira vez; para escrever à mão, o modelo é `api/.env.exemplo`. O `DATABASE_URL` é o endereço do **Session pooler**, com a senha no lugar de `[YOUR-PASSWORD]`; a conexão direta só funciona em rede com IPv6.
+
+As tabelas são criadas sozinhas na primeira vez que a API sobe, já com RLS ligado: sem isso, a API REST automática do Supabase deixaria os casos legíveis com a chave pública do projeto.
+
+A `SIRA_CHAVE_PACIENTE` **nunca** pode mudar depois que houver casos no banco, e tem de ser a mesma em todo computador que usa o mesmo banco: com chaves diferentes, o mesmo paciente ganharia um código em cada computador. Por isso o banco guarda um resumo da chave (não a chave) e a API se recusa a subir com outra.
+
+Sem `DATABASE_URL`, a API usa um SQLite local (`api/sira.db`). Os testes sempre usam um banco temporário próprio.
+
+### Usuários
+
+Não há cadastro aberto: quem cria contas é o administrador.
+
+```bash
+python api/criar_usuario.py "Nome Completo" email@exemplo.com
+```
+
+Para a demonstração, `popular_demo.py` cria o usuário `demo@sira.tb` (senha `sira2026`) e 60 casos **fictícios**, que passam pelo modelo de verdade:
+
+```bash
+python api/popular_demo.py
+```
+
+### Desenvolver
+
+Para ver cada alteração na tela sem gerar a versão de produção de novo, rode a API e o Vite separados, em dois terminais, a partir da raiz:
+
+```bash
+python -m uvicorn api:app --app-dir api --reload
+```
+
+```bash
+cd web && npm run dev
+```
+
+Abra `http://localhost:5173`. No desenvolvimento o Vite repassa as chamadas de `/api` para a API em `:8000`. Use o Python do `.venv` que o `iniciar` criou (`.venv\Scripts\python` no Windows, `.venv/bin/python` no Mac e Linux), ou instale o `requirements.txt` no seu.
+
+### Testes
+
+```bash
+python -m pytest testes
+```
+
+Cobrem os critérios de aceitação de RF09 a RF13, RNF01, RNF02 e RNF09: rotas sem token recusadas, logout que invalida o token, campo obrigatório faltando, o paciente de exemplo dando 61,1%, lista em ordem com filtros combinados, o detalhe igual ao cadastro, o nome do paciente ausente do banco, o mesmo paciente reconhecido com o nome escrito de outro jeito, o homônimo separado pela data de nascimento e o banco recusando outra chave de paciente. `cd web && npm run build` confere os tipos do front e gera a versão de produção.
 
 ---
 
@@ -212,7 +319,7 @@ O detalhamento de cada decisão, com as medições que a sustentam, está em [`d
 
 **A variável `RACA_COR` continua no modelo** enquanto o grupo não decide sobre seu uso. Retirá-la custa 0,0002 de AUC, ou seja, a decisão é ética e não técnica. Ela será acompanhada da auditoria de viés prevista no projeto.
 
-**Os dados são anonimizados.** Os microdados do SINAN não identificam pacientes nem unidades de saúde, e o `metadados.json` guarda apenas categorias, métricas e tabelas agregadas por município.
+**Os dados são anonimizados.** Os microdados do SINAN não identificam pacientes nem unidades de saúde, e o `metadados.json` guarda apenas categorias, métricas e tabelas agregadas por município. Na aplicação, o nome e a data de nascimento informados no cadastro não são gravados; o banco guarda só o código do paciente (pseudonimização, LGPD art. 13).
 
 ---
 

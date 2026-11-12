@@ -1,0 +1,5 @@
+# Fim de linha fixo nos scripts de iniciar, seja qual for a configuracao do
+# Git de quem clonar: o .bat precisa de CRLF para o cmd do Windows, e o .sh
+# precisa de LF, senao o sh do Mac e do Linux le "\r" no fim de cada linha.
+*.bat text eol=crlf
+*.sh text eol=lf

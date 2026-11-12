@@ -1,0 +1,206 @@
+"""
+Prepara o banco de dados. Quem chama e o iniciar.py, a cada vez que o
+sistema sobe; da para rodar sozinho tambem:  python api/configurar.py
+
+O que faz:
+  1. Se nao existe api/.env, pergunta qual banco usar e cria o arquivo.
+       Supabase do grupo: pede o endereco do "Session pooler" e a senha,
+       e testa a conexao antes de gravar qualquer coisa.
+       Banco local: um SQLite em api/sira.db, so neste computador.
+  2. Cria as tabelas que faltarem e confere a chave do paciente.
+  3. Se o banco nao tem nenhum usuario, cria o de demonstracao
+     (demo@sira.tb / sira2026) e 60 casos ficticios.
+
+O api/.env tem a senha do banco e as chaves do sistema, e por isso nunca
+vai para o Git (esta no .gitignore), nem num repositorio privado: o que
+entra no historico do Git nao sai mais. Para outro computador do grupo
+usar o mesmo banco, mande o arquivo por mensagem privada e coloque-o em
+api/.env la; o iniciar.py nem pergunta nada.
+
+Sem terminal para perguntar (rodando dentro de outro programa, por
+exemplo), escolhe o banco local.
+"""
+
+import getpass
+import os
+import secrets
+import subprocess
+import sys
+from datetime import date
+from pathlib import Path
+from urllib.parse import quote
+
+from sqlalchemy import create_engine, inspect, text
+
+from paciente import impressao_da_chave
+
+PASTA = Path(__file__).resolve().parent
+ENV = PASTA / ".env"
+SQLITE = PASTA / "sira.db"
+
+
+def driver(url: str) -> str:
+    """O endereco como o Supabase mostra (postgresql://) com o driver que o SQLAlchemy usa."""
+    for prefixo in ("postgresql://", "postgres://"):
+        if url.startswith(prefixo):
+            return "postgresql+psycopg://" + url[len(prefixo):]
+    return url
+
+
+def motor(url: str):
+    if url.startswith("postgresql"):
+        return create_engine(driver(url), connect_args={"prepare_threshold": None, "connect_timeout": 10})
+    return create_engine(url)
+
+
+def explicar(erro: Exception) -> str:
+    """Traduz os erros de conexao mais comuns. A senha nunca aparece nas mensagens do driver."""
+    texto = str(getattr(erro, "orig", erro))
+    for pista, explicacao in [
+        ("password authentication failed", "Senha errada."),
+        ("Tenant or user not found", "Projeto ou usuário não encontrado: confira se copiou o endereço do Session pooler."),
+        ("could not translate host name", "Não encontrei o servidor: confira o endereço e a internet."),
+        ("getaddrinfo", "Não encontrei o servidor: confira o endereço e a internet."),
+        ("timeout", "O servidor não respondeu: confira a internet (algumas redes bloqueiam a porta 5432)."),
+        ("Network is unreachable", "Rede sem acesso a este endereço. Use o Session pooler, não a conexão direta."),
+    ]:
+        if pista.lower() in texto.lower():
+            return explicacao
+    return texto.strip().splitlines()[-1][:300]
+
+
+def ler_banco(url: str):
+    """(resumo da chave gravado no banco, se o banco ja tem casos). Banco vazio da (None, False)."""
+    with motor(url).connect() as conexao:
+        tabelas = inspect(conexao).get_table_names()
+        impressao = None
+        if "configuracao" in tabelas:
+            impressao = conexao.execute(
+                text("select valor from configuracao where nome = 'impressao_chave_paciente'")).scalar()
+        tem_casos = "casos" in tabelas and conexao.execute(text("select count(*) from casos")).scalar() > 0
+    return impressao, tem_casos
+
+
+def perguntar_supabase() -> str:
+    print()
+    print("No painel do Supabase: botão Connect > Session pooler > copie o endereço (URI).")
+    print("Ele começa com postgresql://postgres.")
+    while True:
+        url = input("Endereço: ").strip().strip('"').strip("'")
+        if not url:
+            return ""
+        if not url.startswith(("postgresql://", "postgres://")) or "@" not in url:
+            print("  Isto não parece o endereço do Supabase. Tente de novo, ou Enter vazio para voltar.")
+            continue
+        if "[YOUR-PASSWORD]" in url:
+            # quote: senha com @ # / % quebraria o endereco; assim ela vai como texto
+            senha = getpass.getpass("Senha do banco (não aparece enquanto digita): ")
+            url = url.replace("[YOUR-PASSWORD]", quote(senha, safe=""))
+        print("  Testando a conexão...")
+        try:
+            ler_banco(url)
+        except Exception as erro:
+            print(f"  Não conectou. {explicar(erro)}")
+            continue
+        print("  Conectou.")
+        return url
+
+
+def escolher_banco() -> str:
+    """O DATABASE_URL do novo api/.env: o endereco do Supabase, ou vazio para o SQLite local."""
+    if not sys.stdin.isatty():
+        print("Sem api/.env e sem terminal para perguntar: usando o banco local (api/sira.db).")
+        return ""
+    print()
+    print("Primeira vez neste computador. Qual banco o SIRA-TB vai usar?")
+    print()
+    print("  1  Supabase do grupo   o banco compartilhado (precisa da senha do banco)")
+    print("  2  Banco local         só neste computador, com casos fictícios")
+    print()
+    print("Se alguém do grupo te mandou o arquivo .env, feche esta janela, coloque o")
+    print("arquivo em api/.env e rode o iniciar de novo: assim nada é perguntado.")
+    print()
+    while True:
+        escolha = input("Escolha 1 ou 2 [1]: ").strip() or "1"
+        if escolha == "2":
+            return ""
+        if escolha == "1":
+            url = perguntar_supabase()
+            if url:
+                return url
+            print()
+        else:
+            print("  Digite 1 ou 2.")
+
+
+def pedir_chave(impressao: str) -> str:
+    """O banco ja tem dono: a chave do paciente tem de ser a mesma de quem o configurou."""
+    print()
+    print("Este banco já foi configurado em outro computador. Para os códigos de paciente")
+    print("baterem, use a mesma SIRA_CHAVE_PACIENTE (está no api/.env de quem configurou).")
+    while True:
+        chave = getpass.getpass("SIRA_CHAVE_PACIENTE (não aparece enquanto digita): ").strip()
+        os.environ["SIRA_CHAVE_PACIENTE"] = chave
+        if impressao_da_chave() == impressao:
+            return chave
+        print("  Não é a chave deste banco. Tente de novo (Ctrl+C para sair).")
+
+
+def criar_env():
+    url = escolher_banco()
+    impressao, tem_casos = ler_banco(url or f"sqlite:///{SQLITE}")
+    if impressao:
+        chave = pedir_chave(impressao)
+    elif tem_casos:
+        # casos sem resumo gravado vem de antes deste arquivo existir, quando
+        # a API rodava sem .env, com a chave de desenvolvimento (vazio = ela)
+        chave = ""
+    else:
+        chave = secrets.token_urlsafe(48)
+
+    onde = "o Supabase do grupo" if url else "o banco local (api/sira.db)"
+    ENV.write_text(
+        f"# Criado pelo iniciar em {date.today():%d/%m/%Y}, apontando para {onde}.\n"
+        "# NAO vai para o Git. Para outro computador do grupo usar o mesmo banco,\n"
+        "# mande este arquivo por mensagem privada; la ele fica em api/.env.\n"
+        "# O que cada linha quer dizer esta em api/.env.exemplo.\n"
+        f"DATABASE_URL={url}\n"
+        f"SIRA_SEGREDO={secrets.token_urlsafe(48)}\n"
+        f"SIRA_CHAVE_PACIENTE={chave}\n",
+        encoding="utf-8",
+    )
+    print(f"Configuração gravada em api/.env ({onde}).")
+
+
+def preparar_banco():
+    # So agora: banco.py le o api/.env ao ser importado
+    from sqlalchemy import func, select
+    from sqlalchemy.exc import OperationalError
+
+    from banco import SessaoBanco, Usuario, conferir_chave_paciente, criar_tabelas, engine
+
+    onde = "Supabase" if engine.dialect.name == "postgresql" else "banco local (api/sira.db)"
+    try:
+        criar_tabelas()
+        conferir_chave_paciente()
+        with SessaoBanco() as sessao:
+            usuarios = sessao.scalar(select(func.count()).select_from(Usuario))
+    except OperationalError as erro:
+        sys.exit(f"\nNão consegui conectar ao banco do api/.env. {explicar(erro)}\n"
+                 "Para configurar de novo, apague o arquivo api/.env e rode o iniciar.")
+    except RuntimeError as erro:
+        sys.exit(f"\n{erro}")
+    print(f"Banco: {onde}.")
+
+    if usuarios == 0:
+        print("Banco vazio: criando o usuário de demonstração e 60 casos fictícios...")
+        subprocess.run([sys.executable, str(PASTA / "popular_demo.py"), "60"], cwd=PASTA, check=True)
+
+
+if __name__ == "__main__":
+    try:
+        if not ENV.exists():
+            criar_env()
+        preparar_banco()
+    except KeyboardInterrupt:
+        sys.exit("\nCancelado. Nada foi gravado no api/.env.")
