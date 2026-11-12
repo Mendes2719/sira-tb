@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Marca do SIRA-TB, versao para fundo claro. O desenho e explicado em marca-clara.svg. -->
+  <path d="M4.92 41.78A27.5 27.5 0 0 1 9.53 21.15" stroke="#2e9d74" stroke-width="5.4" stroke-linecap="round"/>
+  <path d="M12.49 17.62A27.5 27.5 0 0 1 29.70 9.60" stroke="#d9a21b" stroke-width="5.4" stroke-linecap="round"/>
+  <path d="M34.30 9.60A27.5 27.5 0 0 1 51.51 17.62" stroke="#e5732e" stroke-width="5.4" stroke-linecap="round"/>
+  <path d="M54.47 21.15A27.5 27.5 0 0 1 59.08 41.78" stroke="#cf3b3b" stroke-width="5.4" stroke-linecap="round"/>
+  <circle cx="44.91" cy="12.72" r="4.7" fill="#ffffff" stroke="#103a6e" stroke-width="2.8"/>
+  <defs>
+    <mask id="vias" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+      <rect width="64" height="64" fill="#fff"/>
+      <path d="M36.5 31.5L44 39M40.6 35.6L40.9 43.6M27.5 31.5L20 39M23.4 35.6L23.1 43.6" stroke="#000" stroke-width="2.7" stroke-linecap="round"/>
+    </mask>
+  </defs>
+  <g transform="translate(32 60) scale(0.9) translate(-32 -60)">
+    <g mask="url(#vias)" fill="#103a6e">
+      <path d="M36.5 25C36.5 21.5 40.5 20 43.5 22.5C50 28 55 38 55.5 47.5C55.8 53.5 52.5 57.5 47.5 57.5C42.5 57.5 36.5 54.5 36.5 49.5Z"/>
+      <path d="M27.5 25C27.5 21.5 23.5 20 20.5 22.5C14 28 9 38 8.5 47.5C8.2 53.5 11.5 57.5 16.5 57.5C21.5 57.5 27.5 54.5 27.5 49.5Z"/>
+    </g>
+    <path d="M32 16V27.2M32 27.2L27.6 31.6M32 27.2L36.4 31.6" stroke="#1c63b3" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Icone da aba do navegador: a marca (marca-clara.svg) sobre o azul, com o arco um pouco mais grosso para aparecer em 16px. -->
+  <defs>
+    <linearGradient id="fundo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b2a52"/>
+      <stop offset="1" stop-color="#0e5289"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#fundo)"/>
+  <g transform="translate(32 32) scale(0.8) translate(-32 -32)">
+  <path d="M4.92 41.78A27.5 27.5 0 0 1 9.53 21.15" stroke="#3fbf8f" stroke-width="6.2" stroke-linecap="round"/>
+  <path d="M12.49 17.62A27.5 27.5 0 0 1 29.70 9.60" stroke="#f0b429" stroke-width="6.2" stroke-linecap="round"/>
+  <path d="M34.30 9.60A27.5 27.5 0 0 1 51.51 17.62" stroke="#f58a3c" stroke-width="6.2" stroke-linecap="round"/>
+  <path d="M54.47 21.15A27.5 27.5 0 0 1 59.08 41.78" stroke="#ef5350" stroke-width="6.2" stroke-linecap="round"/>
+  <circle cx="44.91" cy="12.72" r="4.7" fill="#0b2a52" stroke="#ffffff" stroke-width="2.8"/>
+  <defs>
+    <mask id="vias" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+      <rect width="64" height="64" fill="#fff"/>
+      <path d="M36.5 31.5L44 39M40.6 35.6L40.9 43.6M27.5 31.5L20 39M23.4 35.6L23.1 43.6" stroke="#000" stroke-width="2.7" stroke-linecap="round"/>
+    </mask>
+  </defs>
+  <g transform="translate(32 60) scale(0.9) translate(-32 -60)">
+    <g mask="url(#vias)" fill="#ffffff">
+      <path d="M36.5 25C36.5 21.5 40.5 20 43.5 22.5C50 28 55 38 55.5 47.5C55.8 53.5 52.5 57.5 47.5 57.5C42.5 57.5 36.5 54.5 36.5 49.5Z"/>
+      <path d="M27.5 25C27.5 21.5 23.5 20 20.5 22.5C14 28 9 38 8.5 47.5C8.2 53.5 11.5 57.5 16.5 57.5C21.5 57.5 27.5 54.5 27.5 49.5Z"/>
+    </g>
+    <path d="M32 16V27.2M32 27.2L27.6 31.6M32 27.2L36.4 31.6" stroke="#9bdcf7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  </g>
+</svg>

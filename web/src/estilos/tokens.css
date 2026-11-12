@@ -1,0 +1,145 @@
+/*
+  Tokens visuais do SIRA-TB: a unica fonte de cor, raio, sombra e fonte.
+  Componentes e graficos leem daqui (os graficos via cor() em formatar.ts),
+  entao trocar um valor aqui troca no sistema inteiro.
+
+  A paleta "Corrente" (11/11):
+    marca     azul profundo, da familia do azul que a saude publica usa no
+              Brasil. Aparece na barra lateral, no painel do login, nos
+              botoes principais e no cartao do resultado. Nunca chapado:
+              essas superficies usam --degrade-marca, que vai do azul
+              escuro a um azul mais aberto.
+    acento    azul-ceu. So aparece sobre a marca ou como fundo suave, e
+              marca o que esta ativo (menu, selecao, prioridade de TDO).
+    faixas    verde, ambar, laranja e vermelho, do menor ao maior risco.
+              Ficam reservadas para risco: nenhum botao ou enfeite as usa,
+              para que vermelho na tela sempre signifique "Muito alto".
+    respostas as tres respostas de uma pergunta de Sim/Nao tem cada uma a
+              sua cor (ver "respostas" abaixo).
+
+  Lapide. A paleta "Folego" (petroleo #0B2B2A e menta #A6EBD2) morreu em
+  11/11, a pedido do Murilo: "achei esse verde meio nada a ver com a area da
+  saude" e "as cores poderiam ser mais dinamicas, sem ser uma cor solida
+  estatica". Os nomes --petroleo-* e --menta-* viraram --marca-* e
+  --acento-*, para o nome parar de dizer uma cor que o valor nao tem mais.
+  Recusado: manter o verde e so clarear. O verde ainda disputava com o
+  "Baixo" da escala de risco, que tambem e verde; com a marca azul, verde na
+  tela volta a querer dizer uma coisa so.
+
+  Todo texto sobre fundo claro tem contraste de pelo menos 4,5:1, e o texto
+  claro passa de 4,5:1 ate na ponta mais clara do degrade.
+
+  Medido em 11/11. A primeira versao do degrade terminava em #0f5a94 e o
+  texto secundario claro era #c3d4e8: sobre a ponta clara dava 4,78:1, mas
+  caia para 3,77:1 onde o enfeite gigante do login passa por tras e para
+  3,87:1 dentro da caixa do aviso da barra lateral. Com a ponta em #0e5289,
+  o texto em #d2dff0 e a caixa a 7% de branco, o pior ponto e 4,71:1.
+*/
+
+:root {
+  /* marca */
+  --marca-950: #071a33;
+  --marca-900: #0b2a52;
+  --marca-800: #103a6e;
+  --marca-700: #154d8f;
+  --marca-600: #1c63b3;
+  --acento-400: #5cc4ee;
+  --acento-300: #9bdcf7;
+  --acento-200: #c9ecfb;
+  --acento-100: #e6f5fd;
+
+  /*
+    Os degrades. Ficam dentro da mesma familia de azul de proposito: degrade
+    que troca de matiz (azul para roxo, por exemplo) e a assinatura de tela
+    pronta, e era justamente essa cara que se queria tirar. Aqui a cor so
+    "abre" de um canto para o outro, como luz batendo numa superficie.
+  */
+  --degrade-marca: linear-gradient(158deg, #0b2a52 0%, #0e3f77 55%, #0e5289 100%);
+  --degrade-botao: linear-gradient(135deg, #1a5aa6 0%, #0e3a70 100%);
+  --degrade-botao-vivo: linear-gradient(135deg, #2169bd 0%, #124784 100%);
+
+  /* superficies e texto */
+  --fundo: #eef2f7;
+  --superficie: #ffffff;
+  --superficie-2: #f6f8fb;
+  --superficie-3: #e8edf3;
+  --borda: #dde3ea;
+  --borda-forte: #c2cbd6;
+  --texto: #0f1b2d;
+  --texto-2: #4a5870;
+  --texto-3: #5c6981;
+  --texto-sobre-escuro: #eef4fb;
+  --texto-sobre-escuro-2: #d2dff0;
+
+  /* faixas de risco: cor forte, fundo suave e texto sobre o fundo suave */
+  --baixo: #2e9d74;
+  --baixo-fundo: #e1f4eb;
+  --baixo-texto: #1a6a4c;
+  --moderado: #d9a21b;
+  --moderado-fundo: #fbf0d5;
+  --moderado-texto: #7e5a00;
+  --alto: #e5732e;
+  --alto-fundo: #fce6d7;
+  --alto-texto: #9a4512;
+  --muito-alto: #cf3b3b;
+  --muito-alto-fundo: #fadcdc;
+  --muito-alto-texto: #962020;
+
+  /* fatores: o que aumenta e o que reduz o risco */
+  --aumenta: #d9534a;
+  --aumenta-fundo: #fbe4e2;
+  --reduz: #2b8c82;
+  --reduz-fundo: #dff1ee;
+
+  /*
+    respostas de Sim / Nao / Ignorado (11/11, pedido do Murilo: "poderiam
+    mudar de cor quando selecionados"). Cada resposta marcada tem a sua cor,
+    para a coluna de vulnerabilidades ser lida de relance.
+
+    A sugestao dele era Sim verde e Nao vermelho. Recusada com motivo, e
+    facil de desfazer: nestas perguntas "Sim" quer dizer que o fator de
+    risco EXISTE (uso de alcool, situacao de rua). Verde ali leria como
+    "esta tudo bem" e vermelho no "Nao" como alarme, o contrario do que o
+    modelo calcula. E verde e vermelho ja sao o Baixo e o Muito alto da
+    escala de risco. Ficou: Sim no azul vivo da marca (a resposta que
+    acende), Nao em grafite (respondido, sem alarde) e Ignorado em cinza
+    claro (o vazio do SINAN). Se o grupo preferir verde e vermelho, basta
+    trocar estas tres linhas.
+  */
+  --resposta-sim: #1c63b3;
+  --resposta-nao: #46536a;
+  --resposta-ignorado: #e8edf3;
+
+  /* estados */
+  --erro: #b42318;
+  --erro-fundo: #fdecea;
+  --aviso-fundo: #fdf4dc;
+  --aviso-texto: #6b4d00;
+
+  /* forma */
+  --raio-g: 20px;
+  --raio-m: 14px;
+  --raio-p: 10px;
+  --raio-pilula: 999px;
+  --sombra: 0 1px 2px rgb(15 27 45 / 0.04), 0 10px 28px -14px rgb(15 27 45 / 0.16);
+  --sombra-flutuante: 0 18px 48px -18px rgb(7 26 51 / 0.35);
+  --anel-foco: 0 0 0 3px var(--superficie), 0 0 0 5px var(--marca-600);
+
+  /* tipografia */
+  --fonte: "Figtree Variable", "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --t-numero-g: clamp(2.4rem, 1.6rem + 2.4vw, 3.4rem);
+  --t-numero-m: 2.25rem;
+  --t-titulo: clamp(1.75rem, 1.4rem + 1vw, 2.25rem);
+
+  /* movimento */
+  --rapido: 150ms;
+  --medio: 240ms;
+  --curva: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --rapido: 0ms;
+    --medio: 0ms;
+  }
+}

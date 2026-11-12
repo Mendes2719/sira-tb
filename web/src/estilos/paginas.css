@@ -1,0 +1,1711 @@
+/* Estilos de cada tela. Cores, raios e sombras vem de tokens.css. */
+
+/* ================= Login ================= */
+
+.login {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  min-height: 100vh;
+  padding: 12px;
+  gap: 12px;
+}
+
+.login-painel {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+  padding: 36px 44px 44px;
+  border-radius: 28px;
+  background: var(--degrade-marca);
+  color: var(--texto-sobre-escuro);
+}
+
+.login-painel > * {
+  position: relative;
+  z-index: 1;
+}
+
+/*
+  O enfeite do painel: os pulmoes da marca, enormes, saindo pela borda
+  direita (marca-traco.svg, que e a marca sem o arco e numa cor so).
+  Lapide (11/11): aqui havia aneis concentricos feitos com
+  repeating-radial-gradient ("a respiracao, em repouso"). O Murilo apontou
+  como "circulos com cara de IA", e tinha razao: nao diziam nada do projeto.
+  Os pulmoes dizem.
+  A opacidade e baixa para o texto por cima continuar passando de 4,5:1.
+*/
+.login-enfeite {
+  position: absolute !important;
+  z-index: 0 !important;
+  right: -19%;
+  top: 50%;
+  width: min(74%, 620px);
+  height: auto;
+  transform: translateY(-46%);
+  opacity: 0.1;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.login-chamada h1 {
+  font-size: clamp(2rem, 1.2rem + 2.6vw, 3.4rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  max-width: 14ch;
+}
+
+.login-chamada p {
+  margin-top: 18px;
+  max-width: 46ch;
+  font-size: 17px;
+  color: var(--texto-sobre-escuro-2);
+}
+
+.login-numeros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  margin: 0;
+}
+
+/* sem caixa: o numero e a legenda bastam, o espaco separa um do outro */
+.login-numeros div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.login-numeros dd {
+  margin: 0;
+  font-size: clamp(28px, 1rem + 1.6vw, 38px);
+  font-weight: 650;
+  color: var(--acento-300);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.login-numeros dt {
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--texto-sobre-escuro-2);
+  max-width: 22ch;
+}
+
+.login-formulario {
+  display: grid;
+  place-items: center;
+  padding: 32px;
+}
+
+.login-formulario form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: min(400px, 100%);
+}
+
+.login-formulario h2 {
+  font-size: 34px;
+  font-weight: 700;
+}
+
+.login-sub {
+  margin-top: -10px;
+  color: var(--texto-2);
+}
+
+.senha {
+  position: relative;
+}
+
+.senha .entrada {
+  padding-right: 52px;
+}
+
+.senha button {
+  position: absolute;
+  right: 2px;
+  top: 1px;
+}
+
+.login-botao {
+  min-height: 50px;
+  margin-top: 6px;
+  font-size: 16px;
+}
+
+.login-rodape {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 10px;
+  padding: 14px 16px;
+  border-radius: var(--raio-m);
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+}
+
+.login-rodape p {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--texto-2);
+}
+
+.login-rodape strong {
+  font-size: 15px;
+  color: var(--texto);
+}
+
+@media (max-width: 900px) {
+  .login {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .login-painel {
+    padding: 28px;
+    gap: 28px;
+  }
+
+  .login-numeros {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .login-numeros {
+    gap: 14px;
+  }
+
+  .login-numeros div {
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 14px;
+  }
+
+  .login-numeros dt {
+    max-width: none;
+  }
+
+  .login-enfeite {
+    width: 70%;
+    right: -24%;
+  }
+
+  .login-numeros dd {
+    font-size: 26px;
+    min-width: 3.4em;
+  }
+}
+
+/* ================= Fila ================= */
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px 22px;
+  margin-bottom: 20px;
+  padding: 16px 20px;
+  border-radius: var(--raio-g);
+  background: var(--superficie-2);
+  border: 1px solid var(--borda);
+}
+
+.filtro-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.filtro-rotulo {
+  font-size: 12px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--texto-3);
+}
+
+.filtro-faixas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.filtro-faixa {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 14px 0 12px;
+  border: 1px solid var(--borda-forte);
+  border-radius: var(--raio-pilula);
+  background: var(--superficie);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--texto-2);
+  cursor: pointer;
+  transition: background var(--rapido), border-color var(--rapido), color var(--rapido);
+}
+
+.filtro-faixa::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.filtro-faixa.baixo::before { background: var(--baixo); }
+.filtro-faixa.moderado::before { background: var(--moderado); }
+.filtro-faixa.alto::before { background: var(--alto); }
+.filtro-faixa.muito-alto::before { background: var(--muito-alto); }
+
+.filtro-faixa:hover {
+  border-color: var(--marca-600);
+  color: var(--texto);
+}
+
+.filtro-faixa[aria-pressed="true"] {
+  background: var(--marca-900);
+  border-color: var(--marca-900);
+  color: var(--acento-200);
+}
+
+.filtro-periodo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--texto-3);
+}
+
+.filtro-periodo .data {
+  width: 170px;
+}
+
+.filtro-municipio {
+  flex: 1 1 220px;
+  max-width: 320px;
+}
+
+.filtro-municipio .entrada {
+  min-height: 40px;
+}
+
+.filtro-limpar {
+  min-height: 40px;
+}
+
+/* ---- busca de municipio ---- */
+
+.busca-municipio {
+  position: relative;
+}
+
+.busca-municipio .entrada {
+  padding-left: 40px;
+  padding-right: 40px;
+}
+
+.busca-icone {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--texto-3);
+  pointer-events: none;
+}
+
+.busca-acao {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--texto-3);
+  cursor: pointer;
+}
+
+button.busca-acao:hover {
+  background: var(--superficie-3);
+  color: var(--texto);
+}
+
+/* ---- indicadores ---- */
+
+/*
+  Os quatro indicadores sao blocos iguais (11/11).
+  Lapide: "Alto e Muito alto" ficava num cartao escuro, sozinho no meio de
+  tres claros, e os outros tinham o icone dentro de um quadradinho cinza.
+  O Murilo apontou o cartao escuro: "do nada mudar o padrao das cores dos
+  blocos, fica ate uma coisa meio discrepante". O destaque nao tinha motivo
+  (os quatro numeros valem o mesmo), entao saiu. O quadradinho do icone saiu
+  junto: icone em caixinha arredondada ao lado de todo titulo e a marca
+  registrada de painel pronto. O icone continua, solto, ao lado do nome.
+  O cartao escuro sobrou em um lugar so, a resposta da tela do caso.
+*/
+.indicadores {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.indicador {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.indicador-topo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--texto-2);
+}
+
+.indicador-topo > svg {
+  flex: none;
+  color: var(--marca-600);
+}
+
+.indicador-numero {
+  font-size: var(--t-numero-m);
+  font-weight: 650;
+  line-height: 1;
+}
+
+.indicador-numero small {
+  font-size: 15px;
+  font-weight: 550;
+  letter-spacing: 0;
+  color: var(--texto-3);
+}
+
+.indicador-sub {
+  font-size: 13px;
+  color: var(--texto-3);
+  line-height: 1.4;
+}
+
+.indicador-topo label {
+  white-space: nowrap;
+}
+
+.tdo-percentual {
+  margin-left: auto;
+  padding: 2px 10px;
+  border-radius: var(--raio-pilula);
+  background: var(--acento-100);
+  color: var(--marca-800);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* ---- controle da capacidade: [-] trilho [+] ---- */
+
+.controle-capacidade {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0 4px;
+}
+
+.controle-capacidade button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--superficie-3);
+  color: var(--marca-800);
+  cursor: pointer;
+  transition: background var(--rapido), transform var(--rapido);
+}
+
+.controle-capacidade button:hover:not(:disabled) {
+  background: var(--acento-200);
+}
+
+.controle-capacidade button:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.controle-capacidade button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/*
+  Deslizante desenhado do zero: o padrao do navegador muda de um para outro
+  e nao pinta a parte ja percorrida. O trilho e um degrade duro que troca de
+  cor em --preenchido (calculado no componente).
+*/
+.deslizante {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+.deslizante::-webkit-slider-runnable-track {
+  height: 10px;
+  border-radius: var(--raio-pilula);
+  background: linear-gradient(
+    to right,
+    var(--marca-700) 0 var(--preenchido),
+    var(--superficie-3) var(--preenchido) 100%
+  );
+}
+
+.deslizante::-moz-range-track {
+  height: 10px;
+  border-radius: var(--raio-pilula);
+  background: var(--superficie-3);
+}
+
+.deslizante::-moz-range-progress {
+  height: 10px;
+  border-radius: var(--raio-pilula);
+  background: var(--marca-700);
+}
+
+.deslizante::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 24px;
+  height: 24px;
+  margin-top: -7px;
+  border: 4px solid var(--marca-900);
+  border-radius: 50%;
+  background: var(--superficie);
+  box-shadow: 0 2px 8px rgb(7 26 51 / 0.25);
+  transition: transform var(--rapido);
+}
+
+.deslizante::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 4px solid var(--marca-900);
+  border-radius: 50%;
+  background: var(--superficie);
+  box-shadow: 0 2px 8px rgb(7 26 51 / 0.25);
+}
+
+.deslizante:hover::-webkit-slider-thumb,
+.deslizante:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+
+.deslizante:focus-visible {
+  box-shadow: none;
+}
+
+.deslizante:focus-visible::-webkit-slider-thumb {
+  box-shadow: var(--anel-foco);
+}
+
+.deslizante:focus-visible::-moz-range-thumb {
+  box-shadow: var(--anel-foco);
+}
+
+/* ---- graficos ---- */
+
+.graficos {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+/* ---- tabela ---- */
+
+.tabela-cartao {
+  padding-bottom: 8px;
+}
+
+.legenda-tdo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--texto-2);
+}
+
+.legenda-tdo i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--marca-900);
+  box-shadow: inset 0 0 0 3px var(--acento-300);
+}
+
+.tabela-rolagem {
+  overflow-x: auto;
+  margin: 0 -24px;
+  padding: 0 24px;
+}
+
+/*
+  Linhas como blocos de fundo suave, separados por espaco, em vez de
+  divisorias horizontais (pedido do Gui, 09/11). Cada linha e um bloco
+  arredondado: o fundo vai nas celulas, com o raio na primeira e na ultima.
+*/
+.tabela {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 6px;
+  font-size: 14px;
+}
+
+.tabela th {
+  padding: 4px 14px 2px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--texto-3);
+  white-space: nowrap;
+}
+
+.tabela td {
+  padding: 12px 14px;
+  vertical-align: middle;
+  background: var(--superficie-2);
+  transition: background var(--rapido);
+}
+
+.tabela td:first-child {
+  border-radius: 14px 0 0 14px;
+}
+
+.tabela td:last-child {
+  border-radius: 0 14px 14px 0;
+}
+
+.tabela tbody tr {
+  cursor: pointer;
+}
+
+.tabela tbody tr:hover td {
+  background: var(--superficie-3);
+}
+
+.tabela tr.linha-tdo td {
+  background: var(--acento-100);
+}
+
+.tabela tr.linha-tdo:hover td {
+  background: var(--acento-200);
+}
+
+.col-pos {
+  width: 56px;
+}
+
+/* a posicao na fila num circulo; acesa (azul-ceu) para quem cabe no TDO */
+.posicao {
+  display: inline-grid;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 6px;
+  border-radius: var(--raio-pilula);
+  background: var(--superficie);
+  color: var(--texto-2);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.linha-tdo .posicao {
+  background: var(--marca-900);
+  color: var(--acento-300);
+}
+
+.caso-id {
+  font-weight: 650;
+  text-decoration: none;
+  border-radius: 6px;
+}
+
+.caso-id:hover {
+  text-decoration: underline;
+}
+
+.uf {
+  color: var(--texto-3);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.col-fator {
+  max-width: 280px;
+  color: var(--texto-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.col-fator strong {
+  font-weight: 600;
+  color: var(--texto);
+}
+
+.col-prob {
+  width: 190px;
+}
+
+.barra-prob {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.barra-prob span {
+  min-width: 48px;
+  font-weight: 650;
+}
+
+.barra-trilho {
+  flex: 1;
+  height: 8px;
+  border-radius: var(--raio-pilula);
+  background: var(--superficie-3);
+  overflow: hidden;
+}
+
+.barra-trilho i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--cor-faixa);
+}
+
+.tabela tr.linha-corte {
+  cursor: default;
+}
+
+.tabela tr.linha-corte td {
+  padding: 6px 0;
+  background: transparent !important;
+  text-align: center;
+}
+
+.linha-corte span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: var(--raio-pilula);
+  background: var(--marca-900);
+  color: var(--acento-200);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@media (max-width: 1280px) {
+  .col-fator {
+    display: none;
+  }
+}
+
+@media (max-width: 1100px) {
+  .indicadores {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .graficos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .indicadores {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .filtro-municipio {
+    max-width: none;
+  }
+}
+
+/* ================= Paciente: codigo, historico e busca ================= */
+
+.cabecalho-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* o codigo do paciente, em fonte de largura fixa para ler letra por letra */
+.codigo-paciente {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: var(--raio-pilula);
+  background: var(--acento-100);
+  color: var(--marca-800);
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.codigo-paciente.pequeno {
+  padding: 0 8px;
+  font-size: 11.5px;
+}
+
+.caso-id-bloco {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.paciente-texto {
+  margin-bottom: 10px;
+  font-size: 14px;
+  color: var(--texto-2);
+}
+
+.paciente-nota {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--texto-3);
+}
+
+.casos-curtos {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.casos-curtos a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 14px;
+  border-radius: 14px;
+  background: var(--superficie-2);
+  font-size: 14px;
+  text-decoration: none;
+  transition: background var(--rapido);
+}
+
+.casos-curtos a:hover {
+  background: var(--superficie-3);
+}
+
+.casos-curtos-data {
+  color: var(--texto-2);
+}
+
+.casos-curtos-id {
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.casos-curtos-prob {
+  font-weight: 650;
+}
+
+.casos-curtos svg {
+  color: var(--texto-3);
+}
+
+.busca-paciente {
+  margin-bottom: 16px;
+}
+
+.busca-paciente-form {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 14px;
+}
+
+.busca-paciente-form .botao {
+  min-height: 48px;
+}
+
+.busca-paciente .alerta,
+.busca-paciente-resultado {
+  margin-top: 16px;
+}
+
+.busca-paciente-resultado > p {
+  margin-bottom: 10px;
+  font-size: 14px;
+  color: var(--texto-2);
+}
+
+@media (max-width: 900px) {
+  .busca-paciente-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .casos-curtos a {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .casos-curtos .faixa,
+  .casos-curtos svg {
+    display: none;
+  }
+}
+
+/* ================= Novo caso ================= */
+
+.novo-caso {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 16px;
+  align-items: start;
+}
+
+.secoes {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.secao {
+  padding: 24px 26px 26px;
+  scroll-margin-top: 16px;
+}
+
+/* cabecalho da secao: numero, titulo e o que falta */
+.secao-topo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.secao-numero {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: var(--marca-900);
+  color: var(--acento-300);
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.secao-titulo {
+  flex: 1;
+  min-width: 0;
+}
+
+.secao-titulo h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.secao-titulo h2 svg {
+  color: var(--marca-600);
+}
+
+.secao-titulo p {
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--texto-2);
+}
+
+.secao-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  padding: 5px 12px;
+  border-radius: var(--raio-pilula);
+  background: var(--superficie-3);
+  color: var(--texto-2);
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.secao-estado.completa {
+  background: var(--baixo-fundo);
+  color: var(--baixo-texto);
+}
+
+.secao-campos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 24px;
+}
+
+/* Vulnerabilidades: uma linha por pergunta. Em duas colunas, a 1440px,
+   "Uso de drogas ilicitas" quebrava em tres linhas; duas colunas so em tela
+   bem larga. */
+.secao-campos.em-linhas {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px 12px;
+}
+
+@media (min-width: 1680px) {
+  .secao-campos.em-linhas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.campo-linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 10px 10px 10px 16px;
+  border-radius: var(--raio-m);
+  background: var(--superficie-2);
+}
+
+.campo-linha .campo-rotulo {
+  font-size: 15px;
+}
+
+.campo-linha .campo-dica,
+.campo-linha .campo-erro {
+  grid-column: 1 / -1;
+}
+
+/* campo com icone a esquerda (o cadeado do nome: ele nao e gravado) */
+.entrada-icone {
+  position: relative;
+}
+
+.entrada-icone svg {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--marca-600);
+  pointer-events: none;
+}
+
+.entrada-icone .entrada {
+  padding-left: 42px;
+}
+
+/* o nome do paciente ocupa a linha inteira */
+.secao-campos > .campo:has(.entrada-icone) {
+  grid-column: 1 / -1;
+}
+
+/* numero com sufixo dentro ("34 anos") */
+.entrada-sufixo {
+  position: relative;
+}
+
+.entrada-sufixo .entrada {
+  padding-right: 60px;
+}
+
+.entrada-sufixo span {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  color: var(--texto-3);
+  pointer-events: none;
+}
+
+/* contador: [-] numero [+] */
+.contador {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 240px;
+}
+
+.contador .entrada {
+  text-align: center;
+  font-weight: 650;
+  font-size: 17px;
+  -moz-appearance: textfield;
+}
+
+.contador .entrada::-webkit-inner-spin-button,
+.contador .entrada::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.contador button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--marca-900);
+  color: var(--acento-200);
+  cursor: pointer;
+  transition: background var(--rapido), transform var(--rapido);
+}
+
+.contador button:hover {
+  background: var(--marca-700);
+}
+
+.contador button:active {
+  transform: scale(0.94);
+}
+
+/* ---- painel lateral ---- */
+
+.resumo-envio {
+  position: sticky;
+  top: 24px;
+}
+
+.resumo-envio .cartao {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.progresso-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-weight: 650;
+}
+
+.progresso-topo strong {
+  font-size: 26px;
+  line-height: 1;
+}
+
+.progresso-topo small {
+  font-size: 15px;
+  font-weight: 550;
+  letter-spacing: 0;
+  color: var(--texto-3);
+}
+
+.progresso {
+  height: 10px;
+  border-radius: var(--raio-pilula);
+  background: var(--superficie-3);
+  overflow: hidden;
+}
+
+.progresso i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--marca-700), var(--marca-600));
+  transition: width var(--medio) var(--curva);
+}
+
+/* indice das secoes: clicar leva ao primeiro campo pendente */
+.indice ol {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.indice button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 10px 6px 6px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--rapido);
+}
+
+.indice button:hover {
+  background: var(--superficie-2);
+}
+
+.indice-numero {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: var(--superficie-3);
+  color: var(--texto-2);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.indice .completa .indice-numero {
+  background: var(--baixo-fundo);
+  color: var(--baixo-texto);
+}
+
+.indice-titulo {
+  font-size: 14.5px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.indice-estado {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--texto-3);
+  white-space: nowrap;
+}
+
+.indice .completa .indice-estado {
+  color: var(--baixo-texto);
+}
+
+.nota-ignorados {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--raio-m);
+  background: var(--aviso-fundo);
+  color: var(--aviso-texto);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.nota-ignorados svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.botao-largo {
+  width: 100%;
+  min-height: 52px;
+  font-size: 16px;
+}
+
+@media (max-width: 1100px) {
+  .novo-caso {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .resumo-envio {
+    position: sticky;
+    top: auto;
+    bottom: 12px;
+  }
+
+  /* Fixo no rodape, o painel completo cobria quase metade do formulario num
+     tablet (768px). Ali ele mostra so o progresso e o botao; o que falta
+     aparece no cabecalho de cada secao, e o aviso dos ignorados no resultado. */
+  .resumo-envio .cartao {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px 20px;
+    padding: 14px 18px;
+    box-shadow: var(--sombra-flutuante);
+  }
+
+  .resumo-envio .indice,
+  .resumo-envio .nota-ignorados {
+    display: none;
+  }
+
+  .resumo-envio .botao-largo {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    width: auto;
+    padding: 0 24px;
+  }
+
+  .resumo-envio .alerta {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 700px) {
+  .secao-campos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .secao-estado {
+    display: none;
+  }
+
+  .campo-linha {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ================= Caso (resultado e detalhe) ================= */
+
+.aviso-salvo {
+  margin-bottom: 16px;
+}
+
+.caso-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.caso-coluna {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.caso-coluna .cartao-titulo h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.risco {
+  padding: 24px 26px 26px;
+}
+
+.risco-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 600;
+  color: var(--texto-sobre-escuro-2);
+}
+
+.risco-medidor {
+  position: relative;
+  margin: 18px auto 0;
+  max-width: 340px;
+}
+
+.medidor {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.risco-numero {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  text-align: center;
+  font-size: var(--t-numero-g);
+  font-weight: 650;
+  line-height: 1;
+  color: var(--texto-sobre-escuro);
+}
+
+.risco-detalhes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 22px 0 0;
+}
+
+.risco-detalhes div {
+  padding: 12px 14px;
+  border-radius: var(--raio-m);
+  background: rgb(255 255 255 / 0.06);
+}
+
+.risco-detalhes dt {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--texto-sobre-escuro-2);
+}
+
+.risco-detalhes dd {
+  margin: 4px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.risco-detalhes dd .numero {
+  font-size: 22px;
+  color: var(--acento-300);
+}
+
+.limite p {
+  color: var(--texto-2);
+  font-size: 15px;
+}
+
+.limite {
+  background: var(--acento-100);
+  border-color: var(--acento-200);
+}
+
+.registro {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.registro div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.registro dt {
+  color: var(--texto-3);
+}
+
+.registro dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+/* ---- fatores ---- */
+
+.fatores {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fator {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 96px;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  border-radius: var(--raio-m);
+  background: var(--superficie-2);
+}
+
+.fator-texto {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.fator-texto strong {
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.fator-texto span {
+  font-size: 14px;
+  color: var(--texto-2);
+}
+
+/* trilho com o zero no meio: reduz para a esquerda, aumenta para a direita */
+.fator-barra {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 12px;
+  border-radius: var(--raio-pilula);
+  background: var(--superficie-3);
+}
+
+.fator-barra::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 2px;
+  background: var(--borda-forte);
+}
+
+.fator-lado {
+  display: flex;
+  align-items: stretch;
+}
+
+.fator-lado.esquerdo {
+  justify-content: flex-end;
+}
+
+.fator-lado i {
+  display: block;
+  min-width: 4px;
+}
+
+.fator.aumenta .fator-lado i {
+  background: var(--aumenta);
+  border-radius: 0 var(--raio-pilula) var(--raio-pilula) 0;
+}
+
+.fator.reduz .fator-lado i {
+  background: var(--reduz);
+  border-radius: var(--raio-pilula) 0 0 var(--raio-pilula);
+}
+
+.fator-valor {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+.fator.aumenta .fator-valor {
+  color: var(--muito-alto-texto);
+}
+
+.fator.reduz .fator-valor {
+  color: var(--baixo-texto);
+}
+
+.fator-valor small {
+  font-size: 12px;
+  font-weight: 550;
+  letter-spacing: 0;
+  color: var(--texto-3);
+}
+
+.fatores-nota {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--texto-2);
+}
+
+.fatores-nota svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--marca-600);
+}
+
+.avisos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ---- dados informados ---- */
+
+/* cada dado e um bloquinho: rotulo em cima, valor embaixo */
+.dados-informados {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.dados-informados div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--superficie-2);
+  min-width: 0;
+}
+
+.dados-informados dt {
+  font-size: 13px;
+  color: var(--texto-2);
+}
+
+.dados-informados dd {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.dados-informados dd.ignorado {
+  font-weight: 500;
+  color: var(--texto-3);
+}
+
+@media (max-width: 1100px) {
+  .caso-grade {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1400px) {
+  .dados-informados {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .dados-informados {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fator {
+    grid-template-columns: minmax(0, 1fr) 84px;
+  }
+
+  .fator-barra {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+/* ================= Sobre o modelo ================= */
+
+.modelo-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.modelo-grade .cartao-titulo h2,
+.limites .cartao-titulo h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nota {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--texto-3);
+}
+
+.faixas-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.faixas-lista li {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--raio-m);
+  background: var(--superficie-2);
+  font-size: 14px;
+}
+
+.faixas-lista .faixa {
+  justify-self: start; /* item de grid estica por padrao; o selo fica do tamanho do texto */
+}
+
+.faixas-corte {
+  color: var(--texto-2);
+}
+
+.faixas-valor {
+  color: var(--texto-3);
+  font-size: 13px;
+}
+
+.faixas-valor strong {
+  font-size: 18px;
+  color: var(--texto);
+  margin-right: 4px;
+}
+
+/* cada limite e um bloco com icone, sem a barra lateral (pedido de 09/11) */
+.limites ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.limites li {
+  display: flex;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--raio-m);
+  background: var(--superficie-2);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--texto-2);
+}
+
+.limites li > svg {
+  flex: none;
+  padding: 8px;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: var(--acento-100);
+  color: var(--marca-700);
+}
+
+.limites li strong {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 15px;
+  color: var(--texto);
+}
+
+@media (max-width: 1100px) {
+  .modelo-grade,
+  .limites ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
