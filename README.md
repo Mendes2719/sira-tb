@@ -23,12 +23,9 @@ Depois, **Windows:** dois cliques em `iniciar.bat`. **Mac e Linux:** `./iniciar.
 
 O `iniciar` instala as bibliotecas do Python e do front, gera as telas, prepara o banco e sobe o sistema. No fim mostra o link (`http://localhost:8000`) e abre o navegador. Entre com `demo@sira.tb` e a senha `sira2026`. Para parar, `Ctrl+C`. A primeira vez leva alguns minutos; as seguintes, segundos.
 
-Na primeira vez em cada computador ele pergunta qual banco usar:
+O sistema já conecta no **Supabase do grupo**, sem perguntar nada: o `api/.env`, com o endereço e a senha do banco, vem no repositório. Isso é de propósito. O repositório é privado, o projeto é temporário e a ideia era clonar e rodar sem configurar nada. Se o repositório um dia ficar público, tire o arquivo e troque a senha do banco no Supabase antes.
 
-- **Supabase do grupo**, o banco compartilhado: digite a senha do banco. O endereço já está no projeto. Se o banco já tiver sido configurado por outro computador, ele pede também a chave do paciente desse computador.
-- **Banco local**, só no seu computador, com casos fictícios. Não precisa de senha nem de internet.
-
-A resposta fica em `api/.env`, que tem a senha do banco e por isso **nunca vai para o Git**. O jeito mais fácil de um colega usar o mesmo Supabase é você mandar o seu `api/.env` para ele por mensagem privada: com o arquivo em `api/.env`, o `iniciar` não pergunta nada. Para trocar de banco, apague o `api/.env` e rode de novo.
+Para rodar com um **banco local** (só no seu computador, com casos fictícios, sem internet), apague o `api/.env` e rode o `iniciar`: ele pergunta qual banco usar e cria outro arquivo. Não faça commit desse arquivo novo, senão o do grupo é substituído; `git restore api/.env` traz o do grupo de volta.
 
 ---
 

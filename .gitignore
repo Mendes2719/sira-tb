@@ -9,8 +9,12 @@ resultados/*/teste_rapido/
 # banco local da aplicacao (SQLite); cada maquina cria o seu
 api/*.db
 
-# senha do banco (Supabase) e chave dos tokens; o modelo e api/.env.exemplo
-api/.env
+# O api/.env (senha do banco e chaves) NAO esta aqui de proposito: desde
+# 12/11 ele vai no repositorio. O repositorio e privado, o projeto e
+# temporario e o grupo queria clonar e rodar sem configurar nada (decisao
+# do Gui). Ate entao ficava ignorado e cada computador recebia o arquivo
+# por mensagem. Se o repositorio virar publico, tire o arquivo e troque a
+# senha do banco no Supabase.
 
 # aplicacao web: dependencias e versao de producao
 web/node_modules/
