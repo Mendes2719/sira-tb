@@ -201,8 +201,10 @@ def subir_servidor(porta_preferida, abrir_navegador):
 
 
 def main():
-    # mensagens com acento num terminal que nao seja UTF-8 viram "?", em vez de derrubar o script
-    sys.stdout.reconfigure(errors="replace")
+    # errors="replace": acento num terminal que nao seja UTF-8 vira "?", em vez de derrubar o script.
+    # line_buffering: cada linha sai na hora; com a saida indo para um arquivo, "Instalando..."
+    # aparecia depois do que o npm imprimia (visto no teste de 12/11).
+    sys.stdout.reconfigure(errors="replace", line_buffering=True)
     opcoes = argparse.ArgumentParser(description="Sobe o SIRA-TB.")
     opcoes.add_argument("--porta", type=int, default=8000)
     opcoes.add_argument("--sem-navegador", action="store_true")
