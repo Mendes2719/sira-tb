@@ -1,0 +1,60 @@
+{
+  "_sobre": "Paciente FICTICIA usada no roteiro de demonstracao e nas telas do PDF. O popular_demo.py cria estes casos pela rota POST /casos, se ainda nao existirem. Na tela, ache-a em Buscar paciente com o nome e a data de nascimento abaixo.",
+  "paciente_nome": "Rita de Cássia Moura",
+  "paciente_nascimento": "1990-04-20",
+  "casos": [
+    {
+      "identificador": "2026-0040",
+      "data_notificacao": "2026-03-05",
+      "municipio_residencia": "355030",
+      "idade": 35,
+      "sexo": "Feminino",
+      "tipo_entrada": "Caso novo",
+      "forma_clinica": "Pulmonar",
+      "baciloscopia_escarro": "Positiva",
+      "cultura_escarro": "Nao realizada",
+      "sorologia_hiv": "Negativo",
+      "usa_drogas": "Sim"
+    },
+    {
+      "identificador": "2026-0187",
+      "data_notificacao": "2026-10-20",
+      "municipio_residencia": "355030",
+      "idade": 36,
+      "sexo": "Feminino",
+      "tipo_entrada": "Reingresso apos abandono",
+      "forma_clinica": "Pulmonar",
+      "usa_alcool": "Sim",
+      "baciloscopia_escarro": "Positiva",
+      "cultura_escarro": "Nao realizada",
+      "sorologia_hiv": "Negativo",
+      "usa_drogas": "Sim"
+    },
+    {
+      "identificador": "2026-0215",
+      "data_notificacao": "2026-11-05",
+      "data_diagnostico": "2026-10-28",
+      "data_inicio_tratamento": "2026-11-05",
+      "municipio_residencia": "350950",
+      "idade": 36,
+      "escolaridade": "Medio completo",
+      "qtd_contatos": 3,
+      "sexo": "Feminino",
+      "raca_cor": "Parda",
+      "tipo_entrada": "Reingresso apos abandono",
+      "raio_x_torax": "Suspeito",
+      "forma_clinica": "Pulmonar",
+      "usa_alcool": "Sim",
+      "tem_doenca_mental": "Nao",
+      "baciloscopia_escarro": "Positiva",
+      "cultura_escarro": "Nao realizada",
+      "sorologia_hiv": "Negativo",
+      "privado_liberdade": "Nao",
+      "situacao_de_rua": "Nao",
+      "usa_drogas": "Sim",
+      "tabagista": "Sim",
+      "teste_molecular": "Detectavel sensivel a rifampicina",
+      "imigrante": "Nao"
+    }
+  ]
+}

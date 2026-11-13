@@ -25,6 +25,8 @@ O `iniciar` instala as bibliotecas do Python e do front, gera as telas, prepara 
 
 O sistema já conecta no **Supabase do grupo**, sem perguntar nada: o `api/.env`, com o endereço e a senha do banco, vem no repositório. Isso é de propósito. O repositório é privado, o projeto é temporário e a ideia era clonar e rodar sem configurar nada. Se o repositório um dia ficar público, tire o arquivo e troque a senha do banco no Supabase antes.
 
+**O que mostrar.** A fila tem casos fictícios e não mostra nome de paciente, de propósito: o banco guarda só um código (como `P-0C23-ACB5`), nunca o nome. Para ver o histórico de uma pessoa, clique em **Buscar paciente** e digite **Rita de Cássia Moura**, nascida em **20/04/1990**. É a paciente das telas do PDF, com três notificações: `2026-0040`, `2026-0187` e `2026-0215`.
+
 Para rodar com um **banco local** (só no seu computador, com casos fictícios, sem internet), apague o `api/.env` e rode o `iniciar`: ele pergunta qual banco usar e cria outro arquivo. Não faça commit desse arquivo novo, senão o do grupo é substituído; `git restore api/.env` traz o do grupo de volta.
 
 ---

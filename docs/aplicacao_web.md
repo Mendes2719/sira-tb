@@ -189,7 +189,7 @@ O grupo comparou os dois primeiros e ficou com o de 09/11: os blocos deixavam a 
 
 **O que acontece se alguém chamar a API do Supabase direto?** Nada: as tabelas estão com RLS ligado e sem políticas.
 
-**Os dados da demonstração são reais?** Não. `popular_demo.py` sorteia pacientes fictícios com proporções aproximadas das notificações, e nomes inventados de nomes e sobrenomes comuns; alguns "voltam" com uma segunda notificação, para o histórico aparecer. Só o risco é calculado pelo modelo de verdade.
+**Os dados da demonstração são reais?** Não. `popular_demo.py` sorteia pacientes fictícios com proporções aproximadas das notificações, e nomes inventados de nomes e sobrenomes comuns; alguns "voltam" com uma segunda notificação, para o histórico aparecer. Só o risco é calculado pelo modelo de verdade. Como ninguém sabe os nomes sorteados, há também uma paciente fixa para demonstrar a busca (`api/demo_roteiro.json`): Rita de Cássia Moura, nascida em 20/04/1990, com três notificações. Ela é criada em qualquer banco onde falte.
 
 **Se o sistema pede o nome, ele guarda o nome?** Não. O nome e a data de nascimento viram um código (HMAC) e são descartados; o banco só tem o código. Ver a seção de `paciente.py`.
 

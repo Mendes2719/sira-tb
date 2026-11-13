@@ -4,6 +4,7 @@ Popula o banco com um usuario e casos FICTICIOS, para demonstrar o sistema.
 A partir da raiz do projeto:
     python api/popular_demo.py        cria 60 casos
     python api/popular_demo.py 200    cria 200
+    python api/popular_demo.py 0      so a paciente do roteiro (abaixo), se faltar
 
 Usuario de demonstracao: demo@sira.tb, senha sira2026.
 
@@ -16,6 +17,15 @@ de nomes e sobrenomes comuns. Nada disso vem de paciente real.
 Alguns pacientes voltam com uma segunda notificacao (reingresso ou
 recidiva), para a tela mostrar o historico do paciente.
 
+A paciente do roteiro. Os nomes sorteados ninguem conhece, entao ninguem
+consegue mostrar a busca de paciente com eles; e a fila nunca mostra nome
+(o banco so guarda o codigo, ver paciente.py). Em 13/11 um colega rodou o
+sistema no Supabase, procurou a paciente das telas do PDF e nao achou: ela
+so existia no banco local de quem tirou as fotos. Agora ela fica em
+demo_roteiro.json (Rita de Cassia Moura, 20/04/1990, tres notificacoes) e e
+criada sempre que falta, em qualquer banco. Os casos sao identificados pelo
+identificador, entao rodar de novo nao duplica nada.
+
 O risco, por outro lado, e o de verdade: cada caso passa pela mesma rota
 POST /casos que o formulario usa, com o mesmo modelo e as mesmas regras.
 Por isso o script fala com a API pelo TestClient do FastAPI, como se
@@ -23,10 +33,12 @@ fosse um usuario preenchendo a ficha N vezes, em vez de gravar direto
 no banco por outro caminho.
 """
 
+import json
 import random
 import sys
 import warnings
 from datetime import date, timedelta
+from pathlib import Path
 
 # o TestClient avisa que vai trocar de biblioteca HTTP numa versao futura; nao afeta o uso
 warnings.filterwarnings("ignore", message=".*httpx2.*")
@@ -36,7 +48,7 @@ from sqlalchemy import select
 
 from api import app, preditor
 from autenticacao import gerar_hash
-from banco import SessaoBanco, Usuario
+from banco import Caso, SessaoBanco, Usuario
 from municipios import POR_CODIGO
 
 EMAIL, SENHA = "demo@sira.tb", "sira2026"
@@ -157,6 +169,20 @@ for p in pacientes:
     faixa = resposta.json()["faixa"]
     faixas[faixa] = faixas.get(faixa, 0) + 1
 
-print(f"{QUANTIDADE} casos ficticios criados: {faixas}")
-print(f"{voltaram} deles sao de pacientes que ja tinham caso anterior")
+if QUANTIDADE:
+    print(f"{QUANTIDADE} casos ficticios criados: {faixas}")
+    print(f"{voltaram} deles sao de pacientes que ja tinham caso anterior")
+
+# A paciente do roteiro, pela mesma rota do formulario, so com os casos que faltam
+roteiro = json.loads((Path(__file__).resolve().parent / "demo_roteiro.json").read_text(encoding="utf-8"))
+with SessaoBanco() as db:
+    existentes = set(db.scalars(select(Caso.identificador).where(
+        Caso.identificador.in_([c["identificador"] for c in roteiro["casos"]]))))
+faltam = [c for c in roteiro["casos"] if c["identificador"] not in existentes]
+for c in faltam:  # ja estao em ordem de notificacao: o historico se monta caso a caso
+    corpo = {**c, "paciente_nome": roteiro["paciente_nome"], "paciente_nascimento": roteiro["paciente_nascimento"]}
+    cliente.post("/casos", json=corpo, headers=cabecalho).raise_for_status()
+if faltam:
+    print(f"Paciente do roteiro: {roteiro['paciente_nome']}, {len(faltam)} caso(s) criado(s)")
+
 print(f"Entre com {EMAIL} / {SENHA}")
