@@ -55,7 +55,7 @@ SAIDA = RAIZ / "resultados" / "divisao_e_ano" / ("teste_rapido" if RAPIDO else "
 META = json.loads((RAIZ / "modelo" / "metadados.json").read_text(encoding="utf-8"))
 ARVORES = 60 if RAPIDO else META["params"]["n_estimators"]     # 1.156, as do modelo da API
 CORTES = list(range(2015, 2023))
-CAPACIDADE = 0.30          # cobertura atual do TDO: o sistema prioriza 30% dos pacientes
+CAPACIDADE = 0.30          # perto da cobertura de TDO no pais (33,3% em 2024): o sistema prioriza 30%
 SEMENTE = 0
 CORES = {"com ANO": "#4C78A8", "sem ANO": "#E45756", "sem ANO recalibrado": "#F58518"}
 

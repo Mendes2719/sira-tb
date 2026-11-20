@@ -33,8 +33,10 @@ ENTRADA = RAIZ / "dados" / "processados" / "TuberculoseDadosModelo.csv"
 PASTA = RAIZ / "modelo"
 
 # Faixas por percentil do risco previsto na validacao (2022). Alto + Muito
-# alto somam 30% dos pacientes: a cobertura atual de TDO no pais (30,2% em
-# 2021). Ou seja, a faixa responde "se so da para acompanhar 30%, quais 30%?"
+# alto somam 30% dos pacientes, perto da cobertura de TDO no pais: 30,4% dos
+# casos novos de TB pulmonar em 2021 e 33,3% em 2024 (boletins
+# epidemiologicos de tuberculose do Ministerio da Saude, mar. 2023 e mar.
+# 2026). Ou seja, a faixa responde "se so da para acompanhar 30%, quais 30%?"
 FAIXAS = [("Moderado", 0.40), ("Alto", 0.70), ("Muito alto", 0.90)]
 
 # queda maxima aceitavel entre a AUC da validacao e a do teste; acima disso

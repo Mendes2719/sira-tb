@@ -42,8 +42,10 @@ import { classeFaixa, cor, corFaixa, data, FAIXAS, inteiro, pct, rotulo, valorDo
 
 const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 
-// Cobertura de TDO no pais e de cerca de 30% dos pacientes; e o ponto de
-// partida, mas cada equipe ajusta a sua. Guardado so neste navegador.
+// Cobertura de TDO no pais: 30,4% dos casos novos de TB pulmonar em 2021 e
+// 33,3% em 2024 (boletins epidemiologicos de tuberculose do Ministerio da
+// Saude, mar. 2023 e mar. 2026). 30% e o ponto de partida, mas cada equipe
+// ajusta a sua. Guardado so neste navegador.
 const CHAVE_CAPACIDADE = "sira.capacidade";
 
 function lerCapacidade() {

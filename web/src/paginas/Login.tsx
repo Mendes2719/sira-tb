@@ -63,7 +63,8 @@ export function Login() {
           </div>
           <div>
             <dt>casos do SINAN no treino do modelo</dt>
-            <dd className="numero">671 mil</dd>
+            {/* o modelo final foi treinado com 2015 a 2022 (585.912 casos); 2023 ficou para o teste */}
+            <dd className="numero">586 mil</dd>
           </div>
           <div>
             <dt>de AUC no teste com pacientes de 2023</dt>

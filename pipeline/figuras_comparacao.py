@@ -159,7 +159,7 @@ def desenhar(pasta=PASTA):
             linhas.append({"modelo": nome, "capacidade": cap, "recall": vp / yte.sum(), "precisao": vp / k})
     ax.plot([0, 100], [0, 100], color="gray", ls=":", lw=1, label="escolha sem critério")
     ax.axvline(30, color="gray", ls="--", lw=1)
-    ax.text(31, 8, "cobertura atual\ndo TDO (30%)", fontsize=7, color="gray")
+    ax.text(31, 8, "capacidade padrão\ndo sistema (30%)", fontsize=7, color="gray")
     ax.set_xlabel("Pacientes priorizados (%)")
     ax.set_ylabel("Abandonos alcançados (recall, %)")
     ax.set_title("Recall conforme a capacidade de acompanhamento (teste 2023)")

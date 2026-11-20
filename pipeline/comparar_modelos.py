@@ -50,7 +50,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 ENTRADA = RAIZ / "dados" / "processados" / "TuberculoseDadosModelo.csv"
 RAPIDO = os.environ.get("RAPIDO") == "1"   # teste do script em minutos: buscas reduzidas
 SAIDA = RAIZ / "resultados" / "comparacao_modelos" / ("teste_rapido" if RAPIDO else "")
-CAPACIDADE = 0.30          # cobertura atual do TDO: o sistema prioriza 30% dos pacientes
+CAPACIDADE = 0.30          # perto da cobertura de TDO no pais (33,3% em 2024): o sistema prioriza 30%
 N_SVM_RBF = 2_000 if RAPIDO else 20_000   # SVM com kernel nao escala: treina com uma amostra (ver secao 4)
 BOOTSTRAP = 20 if RAPIDO else 1000
 SEMENTE = 0
