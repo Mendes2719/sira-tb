@@ -57,7 +57,7 @@ Com esses campos, o modelo teria ótimo desempenho na validação e seria inúti
 
 Mantê-los criaria um círculo: o modelo aprenderia que quem recebe TDO abandona menos e depois seria usado para decidir quem recebe TDO.
 
-Na prática, os dois campos já estão quase vazios: `TRATSUP_AT` está 100% vazia de 2021 em diante e `TRAT_SUPER` tem 75% de ausência após 2018.
+Na prática, os dois campos já estão quase vazios: `TRATSUP_AT` está vazia em 99,9% dos casos de 2021 em diante e `TRAT_SUPER` tem 75% de ausência após 2018.
 
 ---
 
@@ -435,16 +435,16 @@ Ao final do tratamento, a base foi submetida a verificação automatizada. Nenhu
 
 ### Validação epidemiológica
 
-Além da consistência interna, a base foi comparada com indicadores conhecidos da epidemiologia da tuberculose no Brasil. Os valores ficaram próximos das referências, o que indica que o tratamento não distorceu a base.
+Além da consistência interna, a base foi comparada com os indicadores publicados pelo Ministério da Saúde no Boletim Epidemiológico de Tuberculose de março de 2026. Os valores ficaram próximos, o que indica que o tratamento não distorceu a base. Os anos não são os mesmos: a base vai de 2015 a 2023, e o boletim traz os anos mais recentes de cada indicador.
 
-| Indicador | Base tratada | Referência |
+| Indicador | Base tratada (2015 a 2023) | Boletim de 2026 |
 |---|---|---|
-| Proporção masculino / feminino | 69,5% / 30,5% | aproximadamente 2:1 |
-| Forma clínica pulmonar | 85,8% | cerca de 85% |
-| Coinfecção com HIV | 8,4% | 8% a 10% |
-| Casos novos (primeiro tratamento) | 81,6% | cerca de 80% |
-| Faixa etária de 15 a 59 anos | 84,2% | predominante |
-| Idade mediana | 36 anos | |
+| Sexo masculino | 69,5% | 68,4% dos casos de 2025 |
+| Forma clínica pulmonar | 85,8%, mais 2,5% pulmonar e extrapulmonar | 86,9% dos casos novos de 2024 (74.885 de 86.204, Tabela 9) |
+| Coinfecção com HIV | 8,4% | 9,5% dos casos novos de 2023 |
+| Casos novos | 81,6% | 78,4% dos casos de 2024 (86.204 casos novos e 23.818 retratamentos, Tabelas 9 e 10) |
+| Faixa etária de 15 a 59 anos | 84,2% | casos concentrados em adultos, com mais frequência de 20 a 34 anos |
+| Idade mediana | 36 anos | não informada |
 
 ### Capacidade de separação do desfecho
 
@@ -668,7 +668,7 @@ Medições com as 25 variáveis do modelo, na configuração de referência (200
 |---|---|
 | `TEM_DOENCA_MENTAL`, `TABAGISTA`, `MES_NOTIFICACAO`, `TESTE_MOLECULAR`, `BACILOSCOPIA_ESCARRO` | Isoladamente próximas do ruído (0,0005 a 0,0007), mas retirá-las juntas reduz a AUC de 0,7864 para 0,7857: dividem sinal entre si |
 | `ANO` | A permutação não se aplica, pois a variável é constante no teste. Retirá-la reduz a AUC de 0,7864 para 0,7841 (no modelo final, de 0,7886 para 0,7857). Teste ano a ano em `docs/reuniao_divisao_e_ano.md` |
-| `RACA_COR` | Retirá-la reduz a AUC de 0,7864 para 0,7862. Decisão ética pendente (ver *Questões em aberto*) |
+| `RACA_COR` | Retirá-la reduz a AUC de 0,7864 para 0,7862 |
 
 ---
 
@@ -717,9 +717,17 @@ A busca também foi feita para regressão logística, árvore de decisão, rando
 
 A AUC é de 0,8114 no treino (2015 a 2022), 0,7837 na validação e 0,7886 no teste: não há queda da validação para o teste. O treino verifica isso a cada execução e avisa se a AUC cair mais de 0,01 da validação para o teste.
 
+As métricas de cada etapa, com o corte das faixas Alto e Muito alto, ficam em `resultados/metricas_etapas/` (gerado por `pipeline/metricas_etapas.py`). Treino e validação são medidos com o modelo treinado até 2021, que fez as escolhas; o teste, com o modelo final:
+
+| Etapa | Acurácia | Precisão | Recall | F1-Score | AUC |
+|---|---|---|---|---|---|
+| Treino (2015 a 2021) | 80,3% | 43,3% | 60,2% | 50,4% | 0,814 |
+| Validação (2022) | 75,4% | 43,1% | 63,2% | 51,2% | 0,784 |
+| Teste (2023) | 74,8% | 44,6% | 65,7% | 53,1% | 0,789 |
+
 ### Faixas de risco
 
-As faixas são definidas por percentil do risco previsto na validação (2022): Alto e Muito alto reúnem 30% dos pacientes de 2022, o que corresponde à cobertura atual do Tratamento Diretamente Observado no país, de 30,2% em 2021 [inserir referência]. A faixa responde, assim, à pergunta prática do serviço: se só é possível acompanhar 30% dos pacientes, quais 30%? Os cortes dependem só das probabilidades, não do desfecho, e não usam o teste.
+As faixas são definidas por percentil do risco previsto na validação (2022): Alto e Muito alto reúnem 30% dos pacientes de 2022, perto da cobertura do Tratamento Diretamente Observado no país: fizeram TDO 30,4% dos casos novos de tuberculose pulmonar de 2021 e 33,3% dos de 2024, segundo os boletins epidemiológicos de tuberculose do Ministério da Saúde de março de 2023 e de março de 2026 (Tabela 9 de cada boletim). A faixa responde, assim, à pergunta prática do serviço: se só é possível acompanhar 30% dos pacientes, quais 30%? Os cortes dependem só das probabilidades, não do desfecho, e não usam o teste.
 
 Resultado das faixas no teste (2023):
 
@@ -768,17 +776,9 @@ Por isso o nível será acompanhado: a cada ano fechado no SINAN, a probabilidad
 
 ## Questões em aberto
 
-### Variável `RACA_COR`
-
-Mantida na base e, até a decisão do grupo, também no modelo e no formulário. O custo técnico de retirá-la é pequeno: na configuração de referência, a AUC passa de 0,7864 para 0,7862. A decisão é, portanto, ética, não técnica, e será acompanhada da análise de viés algorítmico prevista no projeto.
-
-**Argumento para manter:** a variável captura desigualdade real de acesso ao sistema de saúde. Excluí-la pode ocultar a disparidade em vez de corrigi-la, e impediria a auditoria.
-
-**Argumento para remover:** o sistema direciona um recurso público escasso, e utilizar raça como critério de priorização precisa de uma justificativa forte para a banca.
-
 ### Hipótese testada e não confirmada: distância até a unidade de saúde
 
-A literatura aponta distância e custo de transporte como barreiras de adesão. Foi testado o único indicador disponível nos microdados: a diferença entre o município de notificação e o de residência, que indica deslocamento para o tratamento.
+A hipótese era que a distância e o custo de transporte dificultassem a adesão. Foi testado o único indicador disponível nos microdados: a diferença entre o município de notificação e o de residência, que indica deslocamento para o tratamento.
 
 | Situação | Casos | Abandono |
 |---|---|---|

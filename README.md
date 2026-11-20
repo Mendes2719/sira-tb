@@ -2,11 +2,11 @@
 
 **Sistema de Identificação de Risco de Abandono do Tratamento de Tuberculose**
 
-Estima, no momento da notificação, a probabilidade de um paciente abandonar o tratamento de tuberculose, explica o que pesou na estimativa e ordena os pacientes por risco. O objetivo é apoiar as equipes de saúde na decisão de quem deve receber Tratamento Diretamente Observado (TDO), um recurso que hoje alcança menos de um terço dos pacientes.
+Estima, no momento da notificação, a probabilidade de um paciente abandonar o tratamento de tuberculose, explica o que pesou na estimativa e ordena os pacientes por risco. O objetivo é apoiar as equipes de saúde na decisão de quem deve receber Tratamento Diretamente Observado (TDO), um recurso que, em 2024, chegou a 33,3% dos casos novos de tuberculose pulmonar do país, segundo o Boletim Epidemiológico de Tuberculose do Ministério da Saúde (março de 2026).
 
-O modelo é treinado com os microdados públicos do SINAN (DATASUS), 2015 a 2023: 671.530 casos encerrados como cura ou abandono.
+O modelo usa os microdados públicos do SINAN (DATASUS) de 2015 a 2023: 671.530 casos encerrados como cura ou abandono. O treino usa os casos de 2015 a 2022, e os de 2023 ficam para o teste.
 
-Projeto Integrador VI — Sistemas de Informação, PUC-Campinas, 2026.
+Projeto Integrador VI, Sistemas de Informação, PUC-Campinas, 2026.
 
 ---
 
@@ -15,7 +15,7 @@ Projeto Integrador VI — Sistemas de Informação, PUC-Campinas, 2026.
 Precisa ter instalado o **Python 3.11 ou mais novo** ([python.org](https://www.python.org/downloads/); no Windows, marque *Add python.exe to PATH*) e o **Node.js 20.19 ou mais novo** ([nodejs.org](https://nodejs.org/), versão LTS). O resto o projeto instala sozinho.
 
 ```bash
-git clone -b aplicacao-web https://github.com/Mendes2719/sira-tb.git
+git clone https://github.com/Mendes2719/sira-tb.git
 cd sira-tb
 ```
 
@@ -23,11 +23,11 @@ Depois, **Windows:** dois cliques em `iniciar.bat`. **Mac e Linux:** `./iniciar.
 
 O `iniciar` instala as bibliotecas do Python e do front, gera as telas, prepara o banco e sobe o sistema. No fim mostra o link (`http://localhost:8000`) e abre o navegador. Entre com `demo@sira.tb` e a senha `sira2026`. Para parar, `Ctrl+C`. A primeira vez leva alguns minutos; as seguintes, segundos.
 
-O sistema já conecta no **Supabase do grupo**, sem perguntar nada: o `api/.env`, com o endereço e a senha do banco, vem no repositório. Isso é de propósito. O repositório é privado, o projeto é temporário e a ideia era clonar e rodar sem configurar nada. Se o repositório um dia ficar público, tire o arquivo e troque a senha do banco no Supabase antes.
+O sistema já conecta no **Supabase do projeto**, sem perguntar nada: o `api/.env`, com o endereço e a senha do banco, vem no repositório. Isso é de propósito. O repositório é privado, o projeto é temporário e a ideia era clonar e rodar sem configurar nada. Se o repositório um dia ficar público, tire o arquivo e troque a senha do banco no Supabase antes.
 
-**O que mostrar.** A fila tem casos fictícios e não mostra nome de paciente, de propósito: o banco guarda só um código (como `P-0C23-ACB5`), nunca o nome. Para ver o histórico de uma pessoa, clique em **Buscar paciente** e digite **Rita de Cássia Moura**, nascida em **20/04/1990**. É a paciente das telas do PDF, com três notificações: `2026-0040`, `2026-0187` e `2026-0215`.
+**O que mostrar.** A fila tem casos fictícios e não mostra nome de paciente, de propósito: o banco guarda só um código (como `P-0C23-ACB5`), nunca o nome. Para ver o histórico de uma pessoa, clique em **Buscar paciente** e digite **Rita de Cássia Moura**, nascida em **20/04/1990**. É a paciente das telas da seção 9 do documento de projeto, com três notificações: `2026-0040`, `2026-0187` e `2026-0215`.
 
-Para rodar com um **banco local** (só no seu computador, com casos fictícios, sem internet), apague o `api/.env` e rode o `iniciar`: ele pergunta qual banco usar e cria outro arquivo. Não faça commit desse arquivo novo, senão o do grupo é substituído; `git restore api/.env` traz o do grupo de volta.
+Para rodar com um **banco local** (só no seu computador, com casos fictícios, sem internet), apague o `api/.env` e rode o `iniciar`: ele pergunta qual banco usar e cria outro arquivo. Não faça commit desse arquivo novo, senão o do projeto é substituído; `git restore api/.env` traz o do projeto de volta.
 
 ---
 
@@ -43,9 +43,19 @@ Avaliação com divisão temporal tripla. Os hiperparâmetros e as faixas de ris
 | Probabilidade média prevista | 21,4% |
 | Abandono observado | 21,7% |
 
-**Priorizando 30% dos pacientes, a cobertura atual de TDO no país, o modelo alcança 64% de quem abandonou o tratamento, contra 30% numa escolha sem critério.** Nesse grupo priorizado, a taxa de abandono é de 46%, mais que o dobro da média.
+**Priorizando 30% dos pacientes, perto da cobertura de TDO no país, o modelo alcança 64% de quem abandonou o tratamento, contra 30% numa escolha sem critério.** Nesse grupo priorizado, a taxa de abandono é de 46%, mais que o dobro da média.
 
 As probabilidades são calibradas: em nenhuma faixa de risco a diferença entre o previsto e o observado passa de 0,7 ponto percentual.
+
+Em cada etapa, priorizando as faixas Alto e Muito alto (treino e validação medidos com o modelo treinado até 2021, que fez as escolhas; teste, com o modelo final):
+
+| Etapa | Acurácia | Precisão | Recall | F1-Score | AUC |
+|---|---|---|---|---|---|
+| Treino (2015 a 2021) | 80,3% | 43,3% | 60,2% | 50,4% | 0,814 |
+| Validação (2022) | 75,4% | 43,1% | 63,2% | 51,2% | 0,784 |
+| Teste (2023) | 74,8% | 44,6% | 65,7% | 53,1% | 0,789 |
+
+As matrizes de confusão e as curvas ROC estão em `resultados/metricas_etapas/` e na seção 11 do documento de projeto ([`docs/Documentacao_PI_VI_Tuberculose.pdf`](docs/Documentacao_PI_VI_Tuberculose.pdf)).
 
 A comparação com regressão logística, árvore de decisão, random forest e SVM, a escolha dos hiperparâmetros e a análise de overfitting estão em [`docs/reuniao_validacao_modelos.md`](docs/reuniao_validacao_modelos.md). A avaliação repetida para cada ano de 2016 a 2023, a comparação entre sortear os pacientes e dividir por ano e o papel da variável `ANO` estão em [`docs/reuniao_divisao_e_ano.md`](docs/reuniao_divisao_e_ano.md).
 
@@ -66,7 +76,9 @@ A comparação com regressão logística, árvore de decisão, random forest e S
 │   ├── matriz_correlacao.py              matriz de associação (fora da linha principal)
 │   ├── comparar_modelos.py               validação e comparação de modelos (fora da linha principal)
 │   ├── figuras_comparacao.py             figuras da comparação, sem retreinar
-│   └── avaliar_divisao_e_ano.py          sorteio x divisão por ano e efeito do ANO (fora da linha principal)
+│   ├── avaliar_divisao_e_ano.py          sorteio x divisão por ano e efeito do ANO (fora da linha principal)
+│   ├── metricas_etapas.py                métricas de treino, validação e teste (fora da linha principal)
+│   └── conferir_api.py                   confere se a API reproduz a probabilidade do pipeline (RNF05)
 ├── api/                                  uso do modelo treinado e backend da aplicação web
 │   ├── api.py                            API REST (FastAPI): todas as rotas
 │   ├── servidor.py                       telas e API num endereço só (o que o iniciar sobe)
@@ -106,7 +118,8 @@ A comparação com regressão logística, árvore de decisão, random forest e S
 │   ├── matriz_correlacao.csv
 │   ├── matriz_correlacao.png
 │   ├── comparacao_modelos/               tabelas, figuras e resultados.json da comparação
-│   └── divisao_e_ano/                    tabelas, figuras e resultados.json da avaliação ano a ano
+│   ├── divisao_e_ano/                    tabelas, figuras e resultados.json da avaliação ano a ano
+│   └── metricas_etapas/                  matrizes de confusão, curvas ROC e métricas por etapa
 ├── exemplos/
 │   └── paciente_exemplo.json             exemplo de entrada para prever.py e a API
 ├── docs/
@@ -115,6 +128,7 @@ A comparação com regressão logística, árvore de decisão, random forest e S
 │   ├── reuniao_divisao_e_ano.*           sorteio x divisão por ano e a variável ANO (.md e .pdf)
 │   ├── aplicacao_web.md                  guia da aplicação web e do backend, para estudo
 │   ├── Documentacao_PI_VI_Tuberculose.*  documento de projeto (.docx e .pdf)
+│   ├── figuras/                          diagrama de tecnologias e MER usados no documento
 │   ├── proposta_tuberculose.*            proposta de tema (.docx e .pdf)
 │   └── referencias/                      slides da disciplina e documentação de exemplo (G10)
 ├── requirements.txt
@@ -159,9 +173,13 @@ O ano de 2016 não é servido pelo FTP do DATASUS através da biblioteca e preci
 
 `base_modelo.py` não é executado diretamente: é importado pelos passos 3 e 4. As análises são opcionais e gravam em `resultados/` as tabelas e os gráficos usados na documentação, nada de que o sistema dependa: `importancia_variaveis.py` roda depois do passo 2, sobre todas as variáveis candidatas, e `matriz_correlacao.py` roda depois do passo 3, sobre as variáveis do modelo.
 
-`comparar_modelos.py` também roda depois do passo 3. Ele compara divisões de dados, pré-processamentos e oito modelos (XGBoost, regressão logística, árvore de decisão, random forest e três formas de SVM), com divisão tripla: treino 2015–2021, validação 2022 e teste 2023. Leva cerca de uma hora e chega a usar 16 GB de memória; com `RAPIDO=1`, roda em poucos minutos com buscas reduzidas, para testar o código. `figuras_comparacao.py` redesenha as figuras a partir dos resultados salvos. Os resultados estão em [`docs/reuniao_validacao_modelos.md`](docs/reuniao_validacao_modelos.md).
+`comparar_modelos.py` também roda depois do passo 3. Ele compara divisões de dados, pré-processamentos e oito modelos (XGBoost, regressão logística, árvore de decisão, random forest e três formas de SVM), com divisão tripla: treino de 2015 a 2021, validação em 2022 e teste em 2023. Leva cerca de uma hora e chega a usar 16 GB de memória; com `RAPIDO=1`, roda em poucos minutos com buscas reduzidas, para testar o código. `figuras_comparacao.py` redesenha as figuras a partir dos resultados salvos. Os resultados estão em [`docs/reuniao_validacao_modelos.md`](docs/reuniao_validacao_modelos.md).
 
 `avaliar_divisao_e_ano.py` roda depois do passo 4, porque usa o modelo salvo. Ele mostra o que o modelo prevê quando só o `ANO` muda, repete o treino e o teste para cada ano de 2016 a 2023, com e sem `ANO`, compara o que o sorteio e a divisão por ano estimam para o ano seguinte e refaz a busca de hiperparâmetros com os pacientes sorteados. Leva cerca de meia hora; `RAPIDO=1` também vale aqui. Os resultados estão em [`docs/reuniao_divisao_e_ano.md`](docs/reuniao_divisao_e_ano.md).
+
+`metricas_etapas.py` também roda depois do passo 4. Ele mede o modelo em cada etapa (treino 2015 a 2021, validação 2022 e teste 2023) com acurácia, precisão, recall, F1-Score e AUC, e desenha as matrizes de confusão e as curvas ROC usadas no documento de projeto. Leva cerca de três minutos.
+
+`conferir_api.py` também roda depois do passo 4. Ele manda à API, como se viessem do formulário, os pacientes de 2023 com os campos obrigatórios preenchidos (85.355) e compara a probabilidade da API com a do pipeline: são iguais, com diferença de até 0,001, em 99,98% deles. As 17 diferenças vêm de fichas em que a UF de residência não corresponde ao código do município; a API usa a UF do município. Leva cerca de dois minutos.
 
 Refaça a partir do passo alterado sempre que mexer no tratamento ou na lista de variáveis. As tabelas de município e a lista de categorias são geradas no treino e gravadas no `metadados.json`, então retreinar sem refazer o tratamento não resolve mudança de coluna.
 
@@ -248,7 +266,7 @@ Para só usar o sistema, basta o `iniciar` (ver [Rodar o sistema](#rodar-o-siste
 
 ### Banco de dados (Supabase)
 
-O banco é o PostgreSQL do Supabase. O `iniciar` cria o `api/.env` na primeira vez; para escrever à mão, o modelo é `api/.env.exemplo`. O `DATABASE_URL` é o endereço do **Session pooler** (`aws-0-us-east-2.pooler.supabase.com`), que o `iniciar` monta sozinho a partir da senha. A conexão direta (`db.kbywisojtivinvjaaorn.supabase.co`) não serve para o grupo: ela só tem endereço IPv6, e numa rede só com IPv4 a API não conecta.
+O banco é o PostgreSQL do Supabase. O `iniciar` cria o `api/.env` na primeira vez; para escrever à mão, o modelo é `api/.env.exemplo`. O `DATABASE_URL` é o endereço do **Session pooler** (`aws-0-us-east-2.pooler.supabase.com`), que o `iniciar` monta sozinho a partir da senha. A conexão direta (`db.kbywisojtivinvjaaorn.supabase.co`) não serve aqui: ela só tem endereço IPv6, e numa rede só com IPv4 a API não conecta.
 
 As tabelas são criadas sozinhas na primeira vez que a API sobe, já com RLS ligado: sem isso, a API REST automática do Supabase deixaria os casos legíveis com a chave pública do projeto.
 
@@ -296,11 +314,11 @@ Cobrem os critérios de aceitação de RF09 a RF13, RNF01, RNF02 e RNF09: rotas 
 
 ## Como o modelo funciona
 
-**Algoritmo.** XGBoost, classificação binária, 1.156 árvores, profundidade 6, taxa de aprendizado 0,025. Os hiperparâmetros foram escolhidos por random search na validação de 2022, e o número de árvores por parada antecipada: o treino para quando a AUC da validação deixa de melhorar. Valores nulos e variáveis categóricas são tratados nativamente. A interpretação de cada predição usa SHAP, calculado pelo próprio XGBoost — é uma técnica de explicação sobre o mesmo modelo, não um segundo algoritmo. Cada fator é apresentado em pontos percentuais: quanto a probabilidade cairia se aquele fator fosse retirado da conta.
+**Algoritmo.** XGBoost, classificação binária, 1.156 árvores, profundidade 6, taxa de aprendizado 0,025. Os hiperparâmetros foram escolhidos por random search na validação de 2022, e o número de árvores por parada antecipada: o treino para quando a AUC da validação deixa de melhorar. Valores nulos e variáveis categóricas são tratados nativamente. A interpretação de cada predição usa SHAP, calculado pelo próprio XGBoost: é uma técnica de explicação sobre o mesmo modelo, e não um segundo algoritmo. Cada fator é apresentado em pontos percentuais: quanto a probabilidade cairia se aquele fator fosse retirado da conta.
 
 **Variáveis.** 25, todas disponíveis no momento da notificação. Qualquer campo que só existe durante ou depois do tratamento foi removido, para o modelo não aprender com informação que não teria na hora de decidir.
 
-**Município.** O código do município tem mais de cinco mil categorias e, usado diretamente, piora o modelo. Ele entra como duas variáveis numéricas — volume de casos e taxa histórica de abandono —, calculadas apenas com os anos de treino e salvas junto com o modelo. A taxa de municípios com poucos casos é suavizada em direção à média nacional.
+**Município.** O código do município tem mais de cinco mil categorias e, usado diretamente, piora o modelo. Ele entra como duas variáveis numéricas, o volume de casos e a taxa histórica de abandono, calculadas apenas com os anos de treino e salvas junto com o modelo. A taxa de municípios com poucos casos é suavizada em direção à média nacional.
 
 **Campos obrigatórios.** Nove dos vinte e três campos do formulário são obrigatórios. A regra vem dos dados: campos que quase nunca ficaram vazios no histórico não ensinaram ao modelo o que a ausência significa, e deixá-los em branco produziria um palpite arbitrário. Nos demais, o vazio equivale a "ignorado", que é informação legítima.
 
@@ -315,8 +333,6 @@ O detalhamento de cada decisão, com as medições que a sustentam, está em [`d
 **O modelo aprende com o passado.** Casos notificados depois de 2022 são posicionados no nível mais recente que o modelo observou: ele não projeta a tendência, e a previsão é a mesma para qualquer ano depois de 2022. Com a taxa de abandono em alta, isso tende a subestimar levemente o risco, e o efeito cresce com o tempo; se o abandono cair, passa a superestimar. Por isso, a cada ano fechado no SINAN, a probabilidade média prevista será comparada com o abandono real, e uma diferença acima de 1 ponto percentual leva ao retreino com o ano novo. O teste ano a ano está em [`docs/reuniao_divisao_e_ano.md`](docs/reuniao_divisao_e_ano.md).
 
 **Dados incompletos elevam a estimativa.** No histórico, fichas mal preenchidas estão associadas a mais abandono, e o modelo aprendeu isso. Quando há campos em branco, a resposta vem acompanhada de aviso.
-
-**A variável `RACA_COR` continua no modelo** enquanto o grupo não decide sobre seu uso. Retirá-la custa 0,0002 de AUC, ou seja, a decisão é ética e não técnica. Ela será acompanhada da auditoria de viés prevista no projeto.
 
 **Os dados são anonimizados.** Os microdados do SINAN não identificam pacientes nem unidades de saúde, e o `metadados.json` guarda apenas categorias, métricas e tabelas agregadas por município. Na aplicação, o nome e a data de nascimento informados no cadastro não são gravados; o banco guarda só o código do paciente (pseudonimização, LGPD art. 13).
 

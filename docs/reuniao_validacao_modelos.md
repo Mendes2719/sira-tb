@@ -14,7 +14,7 @@ Neste documento estão as mudanças feitas no modelo de risco de abandono depois
 
 ## 2. Como ler os números
 
-Cada modelo foi testado com os 85.618 pacientes de 2023, que ele não viu durante o treino. Para transformar a probabilidade em decisão, cada modelo prioriza os 30% de pacientes com maior risco (25.686 pessoas), que é a cobertura atual de TDO no país. Exceto quando indicado, todos os números deste documento são desse teste.
+Cada modelo foi testado com os 85.618 pacientes de 2023, que ele não viu durante o treino. Para transformar a probabilidade em decisão, cada modelo prioriza os 30% de pacientes com maior risco (25.686 pessoas), perto da cobertura de TDO no país: fizeram TDO 30,4% dos casos novos de tuberculose pulmonar de 2021 e 33,3% dos de 2024, segundo os boletins epidemiológicos de tuberculose do Ministério da Saúde de março de 2023 e de março de 2026. Exceto quando indicado, todos os números deste documento são desse teste.
 
 | Métrica | O que mede |
 |---|---|
