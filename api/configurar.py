@@ -73,12 +73,22 @@ def motor(url: str):
     return create_engine(url)
 
 
+PAUSADO = ("O Supabase não achou o projeto. No plano grátis ele pausa depois de 7 dias sem uso: "
+           "entre em supabase.com, abra o projeto e clique em Restore project (leva alguns minutos). "
+           "Depois rode o iniciar de novo.")
+
+
 def explicar(erro: Exception) -> str:
     """Traduz os erros de conexao mais comuns. A senha nunca aparece nas mensagens do driver."""
     texto = str(getattr(erro, "orig", erro))
     for pista, explicacao in [
         ("password authentication failed", "Senha errada."),
-        ("Tenant or user not found", "Projeto ou usuário não encontrado: confira se copiou o endereço do Session pooler."),
+        # O pooler responde "tenant/user ... not found" quando o projeto esta
+        # pausado: medido em 21/11, depois de 8 dias sem uso, com o mesmo
+        # endereco que funcionava em 12/11. O endereco do grupo ja esta no
+        # codigo, entao a causa mais provavel e a pausa, nao um erro de copia.
+        ("tenant/user", PAUSADO),
+        ("Tenant or user not found", PAUSADO),
         ("could not translate host name", "Não encontrei o servidor: confira o endereço e a internet."),
         ("getaddrinfo", "Não encontrei o servidor: confira o endereço e a internet."),
         ("timeout", "O servidor não respondeu: confira a internet (algumas redes bloqueiam a porta 5432)."),
