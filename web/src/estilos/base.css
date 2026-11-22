@@ -838,8 +838,8 @@ button, input, select, textarea {
   O foco usa :has(:focus-visible), e nao :focus-within, de proposito. No
   tablet nao existe mouse: tocar num item da foco nele, e com :focus-within
   a barra ficaria aberta em cima da tela ate tocar em outro lugar.
-  :focus-visible so vale para quem navega pelo teclado. Pelo mesmo motivo o
-  :hover mora numa media (hover: hover), mais abaixo.
+  :focus-visible so vale para quem navega pelo teclado. O mouse abre por
+  outro caminho: a classe .aberta, explicada mais abaixo.
 
   O atraso de 90ms na abertura evita que a barra abra quando o mouse so
   esta de passagem para o canto da tela.
@@ -1012,39 +1012,45 @@ button, input, select, textarea {
 }
 
 /*
-  A abertura pelo mouse, que e o mesmo conjunto de regras da abertura pelo
-  teclado, so que dentro de (hover: hover).
+  A abertura pelo mouse: a classe .aberta, que o Layout.tsx poe quando o
+  ponteiro do MOUSE entra na barra e tira quando ele sai (o toque nao conta).
+  E o mesmo conjunto de regras da abertura pelo teclado.
 
-  Medido em 11/11 com toque emulado a 820px de largura: sem esta media, tocar
-  em "Sobre o modelo" trocava de pagina e a barra continuava com 256px em
-  cima da tela. No toque o navegador liga o :hover no elemento tocado e so
-  desliga quando se toca em outro lugar (o "hover que gruda"). Dentro da
-  media, a mesma medicao da 76px depois do toque. Em aparelho sem mouse a
-  barra fica sempre no trilho, como ja era no tablet antes de 11/11.
+  Lapide, 21/11. Ate aqui a abertura era :hover dentro de
+  @media (hover: hover) and (pointer: fine), isto e, "so se o navegador
+  disser que o aparelho tem mouse preciso". A media existia por um motivo
+  medido em 11/11: no toque, o :hover gruda no elemento tocado, e tocar em
+  "Sobre o modelo" deixava a barra aberta em cima da tela.
+  Mas a pergunta "tem mouse?" e respondida pelo navegador, e ele erra: em
+  notebook com tela de toque e no modo tablet do Windows, alguns dizem
+  hover:none mesmo com mouse ligado. O Gui relatou em 21/11 que a barra nao
+  abria com o mouse em cima. Medido no Edge com tela de toque emulada
+  (hover:none, pointer:coarse) e mouse de verdade: 76px com o mouse parado
+  sobre a barra, ou seja, nao abria. Com a classe, que depende do evento e
+  nao da resposta do navegador, a mesma medicao da 256px; e o toque no menu
+  do tablet continua dando 76px, que era o que a media protegia.
 */
-@media (hover: hover) and (pointer: fine) {
-  .lateral:hover {
-    width: var(--lateral-aberta);
-    box-shadow: var(--sombra-flutuante);
-    transition-delay: 90ms;
-  }
+.lateral.aberta {
+  width: var(--lateral-aberta);
+  box-shadow: var(--sombra-flutuante);
+  transition-delay: 90ms;
+}
 
-  .lateral:hover .marca-nome,
-  .lateral:hover .menu a span,
-  .lateral:hover .lateral-aviso p,
-  .lateral:hover .lateral-aviso strong span {
-    opacity: 1;
-    transition: opacity var(--medio) 110ms;
-  }
+.lateral.aberta .marca-nome,
+.lateral.aberta .menu a span,
+.lateral.aberta .lateral-aviso p,
+.lateral.aberta .lateral-aviso strong span {
+  opacity: 1;
+  transition: opacity var(--medio) 110ms;
+}
 
-  .lateral:hover .menu a {
-    width: 100%;
-    transition-delay: 0ms, 0ms, 90ms;
-  }
+.lateral.aberta .menu a {
+  width: 100%;
+  transition-delay: 0ms, 0ms, 90ms;
+}
 
-  .lateral:hover .lateral-aviso {
-    background: rgb(255 255 255 / 0.07);
-  }
+.lateral.aberta .lateral-aviso {
+  background: rgb(255 255 255 / 0.07);
 }
 
 .principal {
@@ -1192,7 +1198,7 @@ button, input, select, textarea {
   }
 
   .lateral,
-  .lateral:hover,
+  .lateral.aberta,
   .lateral:has(:focus-visible) {
     position: static;
     width: auto;
@@ -1219,7 +1225,7 @@ button, input, select, textarea {
     flex-direction: row;
   }
 
-  .lateral:hover .menu a,
+  .lateral.aberta .menu a,
   .lateral:has(:focus-visible) .menu a {
     width: 52px;
   }
