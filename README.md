@@ -23,11 +23,11 @@ Depois, **Windows:** dois cliques em `iniciar.bat`. **Mac e Linux:** `./iniciar.
 
 O `iniciar` instala as bibliotecas do Python e do front, gera as telas, prepara o banco e sobe o sistema. No fim mostra o link (`http://localhost:8000`) e abre o navegador. Entre com `demo@sira.tb` e a senha `sira2026`. Para parar, `Ctrl+C`. A primeira vez leva alguns minutos; as seguintes, segundos.
 
-O sistema já conecta no **Supabase do projeto**, sem perguntar nada: o `api/.env`, com o endereço e a senha do banco, vem no repositório. Isso é de propósito. O repositório é privado, o projeto é temporário e a ideia era clonar e rodar sem configurar nada. Se o repositório um dia ficar público, tire o arquivo e troque a senha do banco no Supabase antes.
+Na primeira vez em cada computador, o `iniciar` pergunta qual banco usar: o **Supabase do projeto** (pede a senha do banco) ou um **banco local**, só no seu computador, com casos fictícios. A resposta fica em `api/.env`, que tem a senha do banco e por isso **não vai para o Git**. O jeito mais fácil de usar o Supabase do projeto é receber o `api/.env` de quem já configurou, por mensagem privada, e colocá-lo na pasta `api`: com ele, o `iniciar` não pergunta nada.
 
 **O que mostrar.** A fila tem casos fictícios e não mostra nome de paciente, de propósito: o banco guarda só um código (como `P-0C23-ACB5`), nunca o nome. Para ver o histórico de uma pessoa, clique em **Buscar paciente** e digite **Rita de Cássia Moura**, nascida em **20/04/1990**. É a paciente das telas da seção 9 do documento de projeto, com três notificações: `2026-0040`, `2026-0187` e `2026-0215`.
 
-Para rodar com um **banco local** (só no seu computador, com casos fictícios, sem internet), apague o `api/.env` e rode o `iniciar`: ele pergunta qual banco usar e cria outro arquivo. Não faça commit desse arquivo novo, senão o do projeto é substituído; `git restore api/.env` traz o do projeto de volta.
+Para trocar de banco (um **banco local**, sem internet, por exemplo), apague o `api/.env` e rode o `iniciar` de novo: ele pergunta qual banco usar e cria outro arquivo. Guarde antes uma cópia do `api/.env` do projeto, para poder voltar ao Supabase.
 
 ---
 

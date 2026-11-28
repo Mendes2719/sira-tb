@@ -185,7 +185,7 @@ Na comparação entre os dois primeiros, ficou o de 09/11: os blocos deixavam a 
 
 **Por que o token fica no `localStorage`?** Para o login sobreviver a recarregar a página. O risco conhecido é um script malicioso na página conseguir ler o token; o sistema não carrega scripts de terceiros, e o token expira em 8 horas e morre no logout.
 
-**Onde está a senha do banco?** Em `api/.env`, que está no repositório de propósito (decisão de 12/11): o repositório é privado, o projeto é temporário e a ideia era clonar e rodar sem configurar nada. Até então o arquivo ficava fora do Git e ia por mensagem. O preço da escolha é que a senha e as chaves ficam no histórico do Git para sempre; se o repositório virar público, é preciso trocar a senha do banco no Supabase.
+**Onde está a senha do banco?** Em `api/.env`, que fica fora do Git (está no `.gitignore`); o repositório só tem `api/.env.exemplo`. Quem precisa usar o Supabase do projeto recebe o arquivo por mensagem privada. Entre 12/11 e 28/11 ele chegou a ser versionado, para clonar e rodar sem configurar nada, e saiu depois. O histórico do Git guarda o que já entrou: por isso, depois de tirá-lo, a senha do banco deve ser trocada no Supabase.
 
 **O que acontece se alguém chamar a API do Supabase direto?** Nada: as tabelas estão com RLS ligado e sem políticas.
 

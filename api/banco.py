@@ -7,8 +7,8 @@ Banco de dados do SIRA-TB: a conexao e as tabelas.
 
 Qual banco:
   O banco do projeto e o PostgreSQL do Supabase. O endereco dele (com a
-  senha) fica em api/.env, que vai no repositorio (ver configurar.py); o
-  que cada linha quer dizer esta em api/.env.exemplo.
+  senha) fica em api/.env, que nao vai para o Git; o que cada linha quer
+  dizer esta em api/.env.exemplo.
 
   Sem api/.env, a API usa SQLite, um arquivo em api/sira.db. Serve para
   desenvolver e rodar os testes sem internet e sem mexer no banco real.

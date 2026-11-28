@@ -11,14 +11,13 @@ O que faz:
   3. Se o banco nao tem nenhum usuario, cria o de demonstracao
      (demo@sira.tb / sira2026) e 60 casos ficticios.
 
-O api/.env tem a senha do banco e as chaves do sistema. O do grupo vai no
-repositorio, de proposito (12/11): repositorio privado, projeto temporario,
-e o grupo queria clonar e rodar sem configurar nada. Com ele, o iniciar.py
-nem pergunta nada; as perguntas daqui so aparecem sem api/.env, por exemplo
-quando alguem o apaga para usar um banco local.
+O api/.env tem a senha do banco e as chaves do sistema e fica fora do Git
+(esta no .gitignore). Para outro computador do grupo usar o mesmo banco,
+mande o arquivo por mensagem privada e coloque-o em api/.env la; o
+iniciar.py nem pergunta nada.
 
-Lapide: ate 12/11 o api/.env ficava fora do Git e cada computador recebia
-o arquivo por mensagem privada.
+Lapide: de 12/11 a 28/11 o api/.env do grupo foi versionado, para clonar e
+rodar sem configurar nada; saiu do repositorio a pedido do Gui.
 
 Sem terminal para perguntar (rodando dentro de outro programa, por
 exemplo), escolhe o banco local.
@@ -199,8 +198,8 @@ def criar_env():
     onde = "o Supabase do grupo" if url else "o banco local (api/sira.db)"
     ENV.write_text(
         f"# Criado pelo iniciar em {date.today():%d/%m/%Y}, apontando para {onde}.\n"
-        "# Se este arquivo substituiu o do grupo (o que vem no repositorio), nao faca\n"
-        "# commit dele; git restore api/.env traz o do grupo de volta.\n"
+        "# NAO vai para o Git. Para outro computador do grupo usar o mesmo banco,\n"
+        "# mande este arquivo por mensagem privada; la ele fica em api/.env.\n"
         "# O que cada linha quer dizer esta em api/.env.exemplo.\n"
         f"DATABASE_URL={url}\n"
         f"SIRA_SEGREDO={secrets.token_urlsafe(48)}\n"
