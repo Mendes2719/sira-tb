@@ -35,3 +35,7 @@ Thumbs.db
 
 # TypeScript: cache do "tsc -b", refeito a cada build
 *.tsbuildinfo
+
+# material de referencia da disciplina (slides do professor e documento de
+# outro grupo, com nomes e RAs): fica so em cada computador
+docs/referencias/
