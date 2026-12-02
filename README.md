@@ -55,7 +55,7 @@ Em cada etapa, priorizando as faixas Alto e Muito alto (treino e validação med
 | Validação (2022) | 75,4% | 43,1% | 63,2% | 51,2% | 0,784 |
 | Teste (2023) | 74,8% | 44,6% | 65,7% | 53,1% | 0,789 |
 
-As matrizes de confusão e as curvas ROC estão em `resultados/metricas_etapas/` e na seção 11 do documento de projeto ([`docs/Documentacao_PI_VI_Tuberculose.pdf`](docs/Documentacao_PI_VI_Tuberculose.pdf)).
+As matrizes de confusão e as curvas ROC estão em `resultados/metricas_etapas/` e na seção 11 do documento de projeto ([`docs/Documentação PI VI - Tuberculose.pdf`](<docs/Documentação PI VI - Tuberculose.pdf>)).
 
 A comparação com regressão logística, árvore de decisão, random forest e SVM, a escolha dos hiperparâmetros e a análise de overfitting estão em [`docs/reuniao_validacao_modelos.md`](docs/reuniao_validacao_modelos.md). A avaliação repetida para cada ano de 2016 a 2023, a comparação entre sortear os pacientes e dividir por ano e o papel da variável `ANO` estão em [`docs/reuniao_divisao_e_ano.md`](docs/reuniao_divisao_e_ano.md).
 
@@ -127,10 +127,11 @@ A comparação com regressão logística, árvore de decisão, random forest e S
 │   ├── reuniao_validacao_modelos.*       validação e comparação de modelos (.md e .pdf)
 │   ├── reuniao_divisao_e_ano.*           sorteio x divisão por ano e a variável ANO (.md e .pdf)
 │   ├── aplicacao_web.md                  guia da aplicação web e do backend, para estudo
-│   ├── Documentacao_PI_VI_Tuberculose.*  documento de projeto (.docx e .pdf)
+│   ├── Documentacao_PI_VI_Tuberculose.docx  documento de projeto (.docx)
+│   ├── Documentação PI VI - Tuberculose.pdf documento de projeto (.pdf, versão de entrega)
+│   ├── estudo_analise_dados.*            guia de estudo da análise de dados (.md e .pdf)
 │   ├── figuras/                          diagrama de tecnologias e MER usados no documento
-│   ├── proposta_tuberculose.*            proposta de tema (.docx e .pdf)
-│   └── referencias/                      slides da disciplina e documentação de exemplo (G10)
+│   └── proposta_tuberculose.*            proposta de tema (.docx e .pdf)
 ├── requirements.txt
 └── .gitignore
 ```
